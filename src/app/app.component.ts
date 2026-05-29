@@ -20,7 +20,7 @@ import { LanguageService, AppLang } from './core/services/language.service';
       <button mat-icon-button routerLink="/">
         <mat-icon>catching_pokemon</mat-icon>
       </button>
-      <span class="ms-2 fs-5 fw-bold">Pokédex</span>
+      <span class="ms-2 fs-5 fw-bold">PocketDex</span>
       <span class="spacer"></span>
       <a mat-button routerLink="/home" routerLinkActive="active-link">{{ 'nav.home' | translate }}</a>
       <a mat-button routerLink="/battle" routerLinkActive="active-link">{{ 'nav.battle' | translate }}</a>

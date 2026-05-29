@@ -11,10 +11,10 @@
     "en": "English"
   },
   "footer": {
-    "copyright": "Pokédex App © 2026"
+    "copyright": "PocketDex © 2026"
   },
   "home": {
-    "title": "Pokédex",
+    "title": "PocketDex",
     "subtitle": "Explore the Pokémon world and discover their characteristics",
     "scanLink": "Identify by image",
     "battleLink": "Battle Simulator",
