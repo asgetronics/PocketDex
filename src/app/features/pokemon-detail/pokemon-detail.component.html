@@ -1,7 +1,7 @@
 <div class="detail-container">
   <!-- Botón Volver -->
-  <button class="back-button" (click)="goBack()" type="button" aria-label="Volver al listado">
-    ← Volver
+  <button class="back-button" (click)="goBack()" type="button" [attr.aria-label]="'pokemonDetail.backAriaLabel' | translate">
+    {{ 'pokemonDetail.back' | translate }}
   </button>
 
   <!-- Loading -->
@@ -49,7 +49,7 @@
         <div class="pokemon-data">
           <!-- Stats -->
           <div class="stats-section">
-            <h2 class="section-title">Estadísticas</h2>
+            <h2 class="section-title">{{ 'pokemonDetail.statistics' | translate }}</h2>
             @if (radarData()) {
               <div class="radar-chart-container">
                 <p-chart
@@ -59,7 +59,7 @@
               </div>
             }
             <div class="stat-total">
-              <span class="stat-label">Total</span>
+              <span class="stat-label">{{ 'pokemonDetail.total' | translate }}</span>
               <span class="stat-value">{{ pokemon()!.stats.total }}</span>
             </div>
           </div>
@@ -69,23 +69,23 @@
 
       <!-- Información adicional -->
       <div class="info-section">
-        <h2 class="section-title">Información</h2>
+        <h2 class="section-title">{{ 'pokemonDetail.information' | translate }}</h2>
         <div class="info-grid">
           <div class="info-item">
-            <span class="info-label">Altura</span>
+            <span class="info-label">{{ 'pokemonDetail.height' | translate }}</span>
             <span class="info-value">{{ pokemon()!.height / 10 }} m</span>
           </div>
           <div class="info-item">
-            <span class="info-label">Peso</span>
+            <span class="info-label">{{ 'pokemonDetail.weight' | translate }}</span>
             <span class="info-value">{{ pokemon()!.weight / 10 }} kg</span>
           </div>
           <div class="info-item">
-            <span class="info-label">Generación</span>
+            <span class="info-label">{{ 'pokemonDetail.generation' | translate }}</span>
             <span class="info-value">{{ generationLabel() }}</span>
           </div>
         </div>
 
-        <h3 class="subsection-title">Habilidades</h3>
+        <h3 class="subsection-title">{{ 'pokemonDetail.abilities' | translate }}</h3>
         <div class="abilities-grid">
           @for (ability of pokemon()!.abilityDetails ?? []; track ability.slot) {
             <app-ability-card [ability]="ability" />
@@ -96,7 +96,7 @@
 
         <!-- Oculto temporalmente — datos de especie (género/captura/EXP). Cambiar @if(false) por @if(true) para reactivar. -->
         @if (false) {
-          <h3 class="subsection-title">Datos de especie</h3>
+          <h3 class="subsection-title">{{ 'pokemonDetail.speciesData' | translate }}</h3>
           <app-species-info
             [gender]="pokemon()!.gender"
             [catchRate]="pokemon()!.catchRate"
@@ -111,7 +111,7 @@
       @if (false) {
         @if ((pokemon()!.moves ?? []).length > 0) {
           <div class="moves-section">
-            <h2 class="section-title">Movimientos por nivel</h2>
+            <h2 class="section-title">{{ 'pokemonDetail.movesByLevel' | translate }}</h2>
             <app-moves-table [moves]="pokemon()!.moves!" />
           </div>
         }
@@ -119,15 +119,15 @@
 
       <!-- Cadena evolutiva -->
       <div class="evolution-section">
-        <h2 class="section-title">Cadena Evolutiva</h2>
+        <h2 class="section-title">{{ 'pokemonDetail.evolutionChain' | translate }}</h2>
         @if (loadingEvolutions()) {
-          <p class="loading-text">Cargando evoluciones...</p>
+          <p class="loading-text">{{ 'pokemonDetail.loadingEvolutions' | translate }}</p>
         } @else if (evolutionChain()) {
           <div class="evolution-chain">
             <app-evolution-chain [chain]="evolutionChain()!" />
           </div>
         } @else {
-          <p class="no-evolution">Este Pokémon no tiene evoluciones registradas.</p>
+          <p class="no-evolution">{{ 'pokemonDetail.noEvolutions' | translate }}</p>
         }
       </div>
     </div>

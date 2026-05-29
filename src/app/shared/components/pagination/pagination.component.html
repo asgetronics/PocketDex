@@ -1,25 +1,25 @@
-<nav class="pagination" aria-label="Paginación">
-  <button 
+<nav class="pagination" [attr.aria-label]="'pagination.label' | translate">
+  <button
     class="pagination-button"
     [class.disabled]="!canGoPrevious()"
     [disabled]="!canGoPrevious()"
     (click)="previousPage()"
-    aria-label="Página anterior"
+    [attr.aria-label]="'pagination.previousAria' | translate"
     type="button">
-    ← Anterior
+    {{ 'pagination.previous' | translate }}
   </button>
 
   <span class="pagination-info" aria-live="polite">
-    Página {{ currentPage() }} de {{ totalPages() }}
+    {{ 'pagination.pageInfo' | translate:{ current: currentPage(), total: totalPages() } }}
   </span>
 
-  <button 
+  <button
     class="pagination-button"
     [class.disabled]="!canGoNext()"
     [disabled]="!canGoNext()"
     (click)="nextPage()"
-    aria-label="Página siguiente"
+    [attr.aria-label]="'pagination.nextAria' | translate"
     type="button">
-    Siguiente →
+    {{ 'pagination.next' | translate }}
   </button>
 </nav>

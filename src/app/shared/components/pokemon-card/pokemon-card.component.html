@@ -1,7 +1,7 @@
 <a 
   class="pokemon-card" 
   [routerLink]="['/pokemon', pokemon().id]"
-  [attr.aria-label]="'Ver detalles de ' + pokemon().name">
+  [attr.aria-label]="'card.viewDetails' | translate:{ name: pokemon().name }">
   
   <div class="pokemon-number">
     #{{ pokemon().number.toString().padStart(3, '0') }}

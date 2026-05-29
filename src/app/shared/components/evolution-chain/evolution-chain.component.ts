@@ -1,5 +1,6 @@
 import { Component, ChangeDetectionStrategy, input, computed } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe } from '@ngx-translate/core';
 import { EvolutionNode } from '../../../core/models';
 
 interface FlatStep {
@@ -9,7 +10,7 @@ interface FlatStep {
 
 @Component({
   selector: 'app-evolution-chain',
-  imports: [RouterLink],
+  imports: [RouterLink, TranslatePipe],
   templateUrl: './evolution-chain.component.html',
   styleUrl: './evolution-chain.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

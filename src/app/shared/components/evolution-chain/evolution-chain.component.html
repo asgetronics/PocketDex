@@ -12,7 +12,7 @@
     <a
       class="evolution-item"
       [routerLink]="['/pokemon', step.node.pokemonId]"
-      [attr.aria-label]="'Ver detalles de ' + step.node.name">
+      [attr.aria-label]="'evolution.viewDetails' | translate:{ name: step.node.name }">
       <img
         [src]="step.node.spriteUrl"
         [alt]="step.node.name"

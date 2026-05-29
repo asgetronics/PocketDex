@@ -1,13 +1,20 @@
-import { Component } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
+import { MatMenuModule } from '@angular/material/menu';
+import { TranslatePipe } from '@ngx-translate/core';
+import { LanguageService, AppLang } from './core/services/language.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
-  imports: [RouterOutlet, RouterLink, RouterLinkActive, MatToolbarModule, MatButtonModule, MatIconModule],
+  imports: [
+    RouterOutlet, RouterLink, RouterLinkActive,
+    MatToolbarModule, MatButtonModule, MatIconModule, MatMenuModule,
+    TranslatePipe
+  ],
   template: `
     <mat-toolbar color="primary" class="mb-4 shadow-sm">
       <button mat-icon-button routerLink="/">
@@ -15,12 +22,23 @@ import { MatIconModule } from '@angular/material/icon';
       </button>
       <span class="ms-2 fs-5 fw-bold">Pokédex</span>
       <span class="spacer"></span>
-      <a mat-button routerLink="/home" routerLinkActive="active-link">Inicio</a>
-      <a mat-button routerLink="/battle" routerLinkActive="active-link">Batalla</a>
-      <a mat-button routerLink="/scan" routerLinkActive="active-link">Escanear</a>
-      <a mat-icon-button routerLink="/settings" routerLinkActive="active-link" aria-label="Ajustes">
+      <a mat-button routerLink="/home" routerLinkActive="active-link">{{ 'nav.home' | translate }}</a>
+      <a mat-button routerLink="/battle" routerLinkActive="active-link">{{ 'nav.battle' | translate }}</a>
+      <a mat-button routerLink="/scan" routerLinkActive="active-link">{{ 'nav.scan' | translate }}</a>
+      <a mat-icon-button routerLink="/settings" routerLinkActive="active-link" [attr.aria-label]="'nav.settings' | translate">
         <mat-icon>settings</mat-icon>
       </a>
+      <button mat-button [matMenuTriggerFor]="langMenu" [attr.aria-label]="'nav.language' | translate">
+        <mat-icon>language</mat-icon>
+        <span class="ms-1">{{ lang.current().toUpperCase() }}</span>
+      </button>
+      <mat-menu #langMenu="matMenu">
+        @for (l of lang.supported; track l) {
+          <button mat-menu-item (click)="setLang(l)" [class.active-lang]="lang.current() === l">
+            {{ 'lang.' + l | translate }}
+          </button>
+        }
+      </mat-menu>
     </mat-toolbar>
 
     <main class="content">
@@ -28,7 +46,7 @@ import { MatIconModule } from '@angular/material/icon';
     </main>
 
     <footer class="text-center py-4 mt-5 text-muted bg-light border-top">
-      <small>Pokédex App &copy; 2026</small>
+      <small>{{ 'footer.copyright' | translate }}</small>
     </footer>
   `,
   styles: [`
@@ -38,11 +56,22 @@ import { MatIconModule } from '@angular/material/icon';
     .active-link {
       background: rgba(255, 255, 255, 0.1);
     }
+    .active-lang {
+      font-weight: 600;
+    }
     .content {
       min-height: 80vh;
     }
   `]
 })
 export class AppComponent {
-  title = 'pokedex-app';
+  protected readonly lang = inject(LanguageService);
+
+  constructor() {
+    this.lang.init();
+  }
+
+  protected setLang(l: AppLang): void {
+    this.lang.use(l);
+  }
 }

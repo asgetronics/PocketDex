@@ -13,6 +13,7 @@ import { AbilityCardComponent } from '../../shared/components/ability-card/abili
 import { SpeciesInfoComponent } from '../../shared/components/species-info/species-info.component';
 import { MovesTableComponent } from '../../shared/components/moves-table/moves-table.component';
 import { UIChart } from 'primeng/chart';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-pokemon-detail',
@@ -27,7 +28,8 @@ import { UIChart } from 'primeng/chart';
     AbilityCardComponent,
     SpeciesInfoComponent,
     MovesTableComponent,
-    UIChart
+    UIChart,
+    TranslatePipe
   ],
   templateUrl: './pokemon-detail.component.html',
   styleUrl: './pokemon-detail.component.scss',
@@ -37,6 +39,7 @@ export class PokemonDetailComponent implements OnInit {
   private pokemonService = inject(PokemonService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+  private translate = inject(TranslateService);
 
   // Estado de datos
   pokemon = signal<PokemonDetail | null>(null);
@@ -52,7 +55,7 @@ export class PokemonDetailComponent implements OnInit {
     const gen = this.pokemon()?.generation;
     if (!gen) return '';
     const romans: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX' };
-    return `Generación ${romans[gen] ?? gen}`;
+    return this.translate.instant('pokemonDetail.generationLabel', { roman: romans[gen] ?? gen });
   });
 
   radarData = computed(() => {
@@ -60,9 +63,16 @@ export class PokemonDetailComponent implements OnInit {
     if (!stats) return null;
     const typeColor = this.pokemon()!.types?.[0]?.color ?? '#3b4cca';
     return {
-      labels: ['HP', 'Ataque', 'Defensa', 'Atq.Esp.', 'Def.Esp.', 'Velocidad'],
+      labels: [
+        this.translate.instant('pokemonDetail.statHp'),
+        this.translate.instant('pokemonDetail.statAttack'),
+        this.translate.instant('pokemonDetail.statDefense'),
+        this.translate.instant('pokemonDetail.statSpecialAttack'),
+        this.translate.instant('pokemonDetail.statSpecialDefense'),
+        this.translate.instant('pokemonDetail.statSpeed')
+      ],
       datasets: [{
-        label: 'Estadísticas',
+        label: this.translate.instant('pokemonDetail.statistics'),
         data: [stats.hp, stats.attack, stats.defense, stats.specialAttack, stats.specialDefense, stats.speed],
         backgroundColor: typeColor + '33',
         borderColor: typeColor,
@@ -126,9 +136,9 @@ export class PokemonDetailComponent implements OnInit {
       error: (err) => {
         console.error('Error al cargar Pokémon:', err);
         if (err.status === 404) {
-          this.error.set('Pokémon no encontrado. Verifica el ID e inténtalo de nuevo.');
+          this.error.set(this.translate.instant('pokemonDetail.errorNotFound'));
         } else {
-          this.error.set('Error al cargar el detalle del Pokémon.');
+          this.error.set(this.translate.instant('pokemonDetail.errorLoad'));
         }
         this.loading.set(false);
       }

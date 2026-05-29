@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Generation } from '../models';
-import { GENERATION_RANGES, generationDisplayName } from './poke-api.helpers';
+import { GENERATION_RANGES, generationDisplayName, generationRoman } from './poke-api.helpers';
 
 /**
  * Servicio de generaciones. Los rangos son estables (las generaciones no se renumeran),
@@ -15,6 +15,7 @@ export class GenerationService {
       return {
         id,
         name: generationDisplayName(id),
+        roman: generationRoman(id),
         region: range.region,
         pokemonStart: range.start,
         pokemonEnd: range.end

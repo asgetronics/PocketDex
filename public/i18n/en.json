@@ -1,0 +1,331 @@
+{
+  "nav": {
+    "home": "Home",
+    "battle": "Battle",
+    "scan": "Scan",
+    "settings": "Settings",
+    "language": "Language"
+  },
+  "lang": {
+    "es": "Español",
+    "en": "English"
+  },
+  "footer": {
+    "copyright": "Pokédex App © 2026"
+  },
+  "home": {
+    "title": "Pokédex",
+    "subtitle": "Explore the Pokémon world and discover their characteristics",
+    "scanLink": "Identify by image",
+    "battleLink": "Battle Simulator",
+    "searchPlaceholder": "Search Pokémon by name…",
+    "emptyMessage": "No matches",
+    "generationLabel": "Generation:",
+    "allGenerations": "All",
+    "clearFilters": "Clear filters",
+    "filterByType": "Filter by type",
+    "typeLabel": "Type:",
+    "allTypes": "All",
+    "resultsCount": "{{count}} Pokémon found",
+    "loadingPokemon": "Loading Pokémon",
+    "noResults": "No Pokémon found with the selected filters",
+    "loadingMore": "Loading more Pokémon",
+    "loadError": "Error loading the Pokémon list. Please verify that the server is running."
+  },
+  "battle": {
+    "title": "⚔️ Battle Simulator",
+    "subtitle": "Select two Pokémon and find out who would win in combat",
+    "backToList": "← Back to List",
+    "pokemon1": "Pokémon 1",
+    "pokemon2": "Pokémon 2",
+    "searchPlaceholder": "Search by name or number...",
+    "searchAriaLabel1": "Search Pokémon 1",
+    "searchAriaLabel2": "Search Pokémon 2",
+    "vs": "VS",
+    "startBattle": "Start Battle ⚔️",
+    "battleInProgress": "The battle is in progress!",
+    "score": "Score:",
+    "totalStats": "Total Stats:",
+    "typeAdvantage": "Type Advantage:",
+    "combatAnalysis": "Combat Analysis",
+    "resetBattle": "Reset Battle",
+    "changePokemon": "Change Pokémon",
+    "errorLoadList": "Error loading the Pokémon list for the simulator.",
+    "errorSimulate": "Error simulating the battle. Please try again.",
+    "draw": "It's a tie!",
+    "winner": "{{name}} wins!"
+  },
+  "scan": {
+    "back": "Back",
+    "backAriaLabel": "Back to list",
+    "title": "Identify Pokémon",
+    "subtitle": "Upload an image or use the camera and we'll let the model recognize it.",
+    "tabUpload": "Upload image",
+    "tabCamera": "Camera",
+    "dropzoneText": "Drag an image here or click to select it",
+    "dropzoneHint": "JPG, PNG or WEBP · max 5 MB",
+    "capture": "Capture",
+    "cameraActivating": "Activating camera…",
+    "previewAriaLabel": "Preview of the selected image",
+    "previewAlt": "Preview",
+    "recognizing": "Identifying…",
+    "recognize": "🔍 Identify Pokémon",
+    "discard": "Discard",
+    "confidence": "Confidence: {{pct}}%",
+    "viewFullCard": "View full card",
+    "notLinked": "We couldn't link this Pokémon in the local Pokédex.",
+    "otherCandidates": "Other candidates",
+    "noneIdentified": "No Pokémon could be identified in this image. Try a clearer photo.",
+    "errorUnsupportedFormat": "Unsupported format. Use JPEG, PNG or WEBP.",
+    "errorFileTooLarge": "The image exceeds the maximum size of 5 MB.",
+    "errorCameraAccess": "Could not access the camera. Check your browser permissions.",
+    "errorRecognitionFailed": "Could not identify the Pokémon. Please try again."
+  },
+  "settings": {
+    "header": {
+      "back": "Back",
+      "title": "Settings"
+    },
+    "intro": {
+      "before": "These settings",
+      "override": "override",
+      "middle": "the values defined in",
+      "and": "and",
+      "stored": "They are saved in",
+      "persist": "(they persist across browser sessions). Leave a field blank to use the default value."
+    },
+    "tabs": {
+      "ariaLabel": "Settings sections",
+      "pokeapi": "PokéAPI",
+      "recognition": "Recognition",
+      "model3d": "3D Models",
+      "cache": "Cache"
+    },
+    "common": {
+      "defaultValue": "Default value:",
+      "default": "Default:",
+      "show": "Show",
+      "hide": "Hide"
+    },
+    "pokeapi": {
+      "legend": "PokéAPI",
+      "description": {
+        "before": "Main data source: provides the Pokédex listing, the entries (types, stats, moves, evolutions) and the sprites. It is used in practically the whole app and its responses are cached in"
+      },
+      "baseUrlLabel": "PokéAPI base URL"
+    },
+    "recognition": {
+      "legend": "Recognition (Vision LLM)",
+      "description": {
+        "before": "OpenAI-compatible endpoint (chat/completions with",
+        "after": "). Pollinations is used by default."
+      },
+      "warning": {
+        "label": "Important:",
+        "before": "you need to sign up at",
+        "after": "and paste the token below in \"API key\"."
+      },
+      "endpointLabel": "Endpoint URL",
+      "modelLabel": "Model",
+      "apiKeyLabel": "API key (Bearer)",
+      "apiKeyPlaceholder": "(optional)",
+      "showApiKey": "Show API key",
+      "hideApiKey": "Hide API key",
+      "apiKeyHelp": {
+        "before": "It is sent as",
+        "middle": "It is stored in your browser's",
+        "after": "."
+      },
+      "systemPromptLabel": "System prompt",
+      "systemPromptHelp": {
+        "before": "Leave blank to use the default prompt, which forces the model to return JSON with",
+        "and": "and"
+      }
+    },
+    "model3d": {
+      "legend": "3D Models",
+      "description": {
+        "before": "Models",
+        "middle": "shown in the rotatable 3D tab of each Pokémon's entry (viewer",
+        "after": "). If a URL fails or is left blank, that variant is disabled and falls back to the normal sprite."
+      },
+      "urlPatternLabel": "URL pattern (normal)",
+      "shinyUrlPatternLabel": "URL pattern (shiny)",
+      "idHelp": {
+        "before": "Use",
+        "after": "as a placeholder for the National Pokédex number."
+      }
+    },
+    "cache": {
+      "heading": "Cache (sessionStorage)",
+      "description": {
+        "before": "The app caches PokéAPI responses in",
+        "after": "to avoid overloading the external API. The cache is cleared automatically when you close the tab, or you can clear it here manually."
+      },
+      "currentEntries": "Entries currently cached:"
+    },
+    "buttons": {
+      "save": "Save",
+      "reset": "Reset to defaults",
+      "clearCache": "Clear cache"
+    },
+    "toast": {
+      "saved": "Settings saved.",
+      "reset": "Settings reset to default values.",
+      "cacheCleared": "sessionStorage cache cleared."
+    }
+  },
+  "pokemonDetail": {
+    "back": "← Back",
+    "backAriaLabel": "Back to list",
+    "statistics": "Statistics",
+    "total": "Total",
+    "information": "Information",
+    "height": "Height",
+    "weight": "Weight",
+    "generation": "Generation",
+    "abilities": "Abilities",
+    "speciesData": "Species data",
+    "movesByLevel": "Moves by level",
+    "evolutionChain": "Evolution Chain",
+    "loadingEvolutions": "Loading evolutions...",
+    "noEvolutions": "This Pokémon has no registered evolutions.",
+    "generationLabel": "Generation {{roman}}",
+    "statHp": "HP",
+    "statAttack": "Attack",
+    "statDefense": "Defense",
+    "statSpecialAttack": "Sp.Atk",
+    "statSpecialDefense": "Sp.Def",
+    "statSpeed": "Speed",
+    "errorNotFound": "Pokémon not found. Check the ID and try again.",
+    "errorLoad": "Error loading the Pokémon details."
+  },
+  "loading": {
+    "loading": "Loading..."
+  },
+  "errorMessage": {
+    "defaultMessage": "An error occurred. Please try again.",
+    "retry": "Retry"
+  },
+  "pagination": {
+    "label": "Pagination",
+    "previous": "← Previous",
+    "previousAria": "Previous page",
+    "next": "Next →",
+    "nextAria": "Next page",
+    "pageInfo": "Page {{current}} of {{total}}"
+  },
+  "card": {
+    "viewDetails": "View details of {{name}}"
+  },
+  "evolution": {
+    "viewDetails": "View details of {{name}}"
+  },
+  "typeBadge": {
+    "label": "Type: {{name}}"
+  },
+  "typeEffectiveness": {
+    "sectionAria": "Type effectiveness against this Pokémon",
+    "title": "Effectiveness against types",
+    "error": "Could not load effectiveness information.",
+    "empty": "No notable weaknesses or resistances.",
+    "veryWeak": "Very weak to (×4)",
+    "weak": "Weak to (×2)",
+    "resistant": "Resistant to (×½)",
+    "veryResistant": "Very resistant to (×¼)",
+    "immune": "Immune to (×0)",
+    "ariaX4": "{{name}} deals 4× damage",
+    "ariaX2": "{{name}} deals 2× damage",
+    "ariaHalf": "{{name}} deals 0.5× damage",
+    "ariaQuarter": "{{name}} deals 0.25× damage",
+    "ariaImmune": "{{name}} deals no damage"
+  },
+  "spriteGallery": {
+    "toggleShiny": "Toggle shiny version",
+    "variantsAria": "Sprite variants",
+    "officialArtworkLabel": "Artwork",
+    "officialArtworkHint": "Official artwork",
+    "animatedLabel": "Animated",
+    "animatedHint": "Pokémon Showdown GIF",
+    "home3DLabel": "HOME 3D",
+    "home3DHint": "Official 3D render (rotatable if a model is available)",
+    "pixelGen5Label": "Pixel Gen V",
+    "pixelGen5Hint": "Black/White animated sprite"
+  },
+  "ability": {
+    "hiddenTitle": "Hidden ability",
+    "hidden": "Hidden"
+  },
+  "species": {
+    "gender": "Gender",
+    "genderless": "Genderless",
+    "genderAria": "Male {{male}} percent, female {{female}} percent",
+    "catchRate": "Catch rate",
+    "baseExp": "Base EXP"
+  },
+  "moves": {
+    "level": "Level",
+    "move": "Move",
+    "type": "Type",
+    "class": "Class",
+    "power": "Power",
+    "accuracy": "Accuracy",
+    "pp": "PP",
+    "empty": "This Pokémon does not learn any moves by level in the most recent version.",
+    "damageClassPhysical": "Physical",
+    "damageClassSpecial": "Special",
+    "damageClassStatus": "Status"
+  },
+  "generation": {
+    "label": "Generation {{roman}}"
+  },
+  "types": {
+    "normal": "Normal",
+    "fire": "Fire",
+    "water": "Water",
+    "electric": "Electric",
+    "grass": "Grass",
+    "ice": "Ice",
+    "fighting": "Fighting",
+    "poison": "Poison",
+    "ground": "Ground",
+    "flying": "Flying",
+    "psychic": "Psychic",
+    "bug": "Bug",
+    "rock": "Rock",
+    "ghost": "Ghost",
+    "dragon": "Dragon",
+    "dark": "Dark",
+    "steel": "Steel",
+    "fairy": "Fairy"
+  },
+  "evolutionTrigger": {
+    "level-up": "Level up",
+    "trade": "Trade",
+    "use-item": "Use item",
+    "shed": "Shed",
+    "spin": "Spin",
+    "tower-of-darkness": "Tower of Darkness",
+    "tower-of-waters": "Tower of Waters",
+    "three-critical-hits": "Three critical hits",
+    "take-damage": "Take damage",
+    "other": "Other"
+  },
+  "evolutionDetail": {
+    "level": "Lv. {{level}}",
+    "holds": "Holds {{item}}",
+    "happiness": "Happiness ≥ {{value}}",
+    "knowsMove": "Knows {{move}}",
+    "day": "Daytime",
+    "night": "Nighttime",
+    "location": "At {{location}}"
+  },
+  "battleExplain": {
+    "statLine": "{{name}}: {{stats}} total stats · type advantage x{{adv}} → {{score}} pts.",
+    "tie": "Minimal difference between them: technical tie.",
+    "reasonAdvantage": "leverages a clear type advantage (x{{adv}}) over {{loser}}",
+    "reasonStats": "combines better stats with a favorable type matchup",
+    "reasonBase": "wins on base stats despite having no type advantage",
+    "winnerLine": "{{name}} {{reason}}."
+  }
+}

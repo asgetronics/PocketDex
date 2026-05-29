@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
+import { TranslateService } from '@ngx-translate/core';
 import { Observable, forkJoin, of, map, switchMap, catchError } from 'rxjs';
 import {
   PokemonListResponse,
@@ -136,6 +137,7 @@ export class PokemonService {
   private http = inject(HttpClient);
   private config = inject(ConfigService);
   private cache = inject(CacheService);
+  private translate = inject(TranslateService);
 
   private get baseUrl(): string {
     return this.config.get().pokeApiBaseUrl;
@@ -432,9 +434,22 @@ export class PokemonService {
     });
   }
 
+  /**
+   * Idioma activo para los textos que PokéAPI sirve traducidos (habilidades, descripciones,
+   * nombre de especie). Devuelve el idioma de la UI ('es'/'en') con fallback a 'es'.
+   * Los códigos de idioma de PokéAPI coinciden con los de la app.
+   */
+  private get apiLang(): string {
+    return this.translate.getCurrentLang() || this.translate.getFallbackLang() || 'es';
+  }
+
   private pickAbilityDescription(ab: RawAbility): string {
-    const es = ab.flavor_text_entries.find(e => e.language.name === 'es')?.flavor_text;
-    if (es) return this.cleanFlavorText(es);
+    const lang = this.apiLang;
+    const localized = ab.flavor_text_entries.find(e => e.language.name === lang)?.flavor_text;
+    if (localized) return this.cleanFlavorText(localized);
+    // Fallback: flavor en inglés, luego effect_entries (en), luego el primero disponible.
+    const enFlavor = ab.flavor_text_entries.find(e => e.language.name === 'en')?.flavor_text;
+    if (enFlavor) return this.cleanFlavorText(enFlavor);
     const en = ab.effect_entries.find(e => e.language.name === 'en');
     if (en?.short_effect) return en.short_effect;
     if (en?.effect) return en.effect;
@@ -446,13 +461,16 @@ export class PokemonService {
   }
 
   private pickSpanishName(species: RawSpecies): string | null {
-    const entry = species.names.find(n => n.language.name === 'es');
+    const lang = this.apiLang;
+    const entry = species.names.find(n => n.language.name === lang)
+      ?? species.names.find(n => n.language.name === 'en');
     return entry?.name ?? null;
   }
 
   private pickSpanishFlavor(species: RawSpecies): string | null {
-    const es = species.flavor_text_entries.filter(e => e.language.name === 'es');
-    if (es.length > 0) return this.cleanFlavorText(es[es.length - 1].flavor_text);
+    const lang = this.apiLang;
+    const localized = species.flavor_text_entries.filter(e => e.language.name === lang);
+    if (localized.length > 0) return this.cleanFlavorText(localized[localized.length - 1].flavor_text);
     const en = species.flavor_text_entries.filter(e => e.language.name === 'en');
     if (en.length > 0) return this.cleanFlavorText(en[en.length - 1].flavor_text);
     return null;
@@ -526,15 +544,25 @@ export class PokemonService {
   private summarizeEvolutionDetails(details: RawEvolutionNode['evolution_details']): string | null {
     if (!details || details.length === 0) return null;
     const d = details[0];
+    const t = this.translate;
     const parts: string[] = [];
-    parts.push(evolutionTriggerEs(d.trigger.name));
-    if (d.min_level) parts.push(`Nv. ${d.min_level}`);
+    // Trigger: clave por slug con fallback al texto capitalizado si no está traducido.
+    const triggerKey = `evolutionTrigger.${d.trigger.name}`;
+    const triggerText = t.instant(triggerKey);
+    parts.push(triggerText === triggerKey ? evolutionTriggerEs(d.trigger.name) : triggerText);
+    if (d.min_level) parts.push(t.instant('evolutionDetail.level', { level: d.min_level }));
     if (d.item) parts.push(prettifyName(d.item.name));
-    if (d.held_item) parts.push(`Sostiene ${prettifyName(d.held_item.name)}`);
-    if (d.min_happiness != null) parts.push(`Felicidad ≥ ${d.min_happiness}`);
-    if (d.known_move) parts.push(`Conoce ${prettifyName(d.known_move.name)}`);
-    if (d.time_of_day) parts.push(d.time_of_day === 'day' ? 'De día' : d.time_of_day === 'night' ? 'De noche' : d.time_of_day);
-    if (d.location) parts.push(`En ${prettifyName(d.location.name)}`);
+    if (d.held_item) parts.push(t.instant('evolutionDetail.holds', { item: prettifyName(d.held_item.name) }));
+    if (d.min_happiness != null) parts.push(t.instant('evolutionDetail.happiness', { value: d.min_happiness }));
+    if (d.known_move) parts.push(t.instant('evolutionDetail.knowsMove', { move: prettifyName(d.known_move.name) }));
+    if (d.time_of_day) {
+      parts.push(
+        d.time_of_day === 'day' ? t.instant('evolutionDetail.day')
+        : d.time_of_day === 'night' ? t.instant('evolutionDetail.night')
+        : d.time_of_day
+      );
+    }
+    if (d.location) parts.push(t.instant('evolutionDetail.location', { location: prettifyName(d.location.name) }));
     return parts.join(' · ');
   }
 }

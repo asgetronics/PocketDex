@@ -10,6 +10,7 @@ import { BattleResult, PokemonListItem } from '../../core/models';
 import { TypeBadgeComponent } from '../../shared/components/type-badge/type-badge.component';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
 import { ErrorMessageComponent } from '../../shared/components/error-message/error-message.component';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
 @Component({
   selector: 'app-battle',
@@ -19,7 +20,8 @@ import { ErrorMessageComponent } from '../../shared/components/error-message/err
     RouterLink,
     TypeBadgeComponent,
     LoadingSpinnerComponent,
-    ErrorMessageComponent
+    ErrorMessageComponent,
+    TranslatePipe
   ],
   templateUrl: './battle.component.html',
   styleUrl: './battle.component.scss',
@@ -28,6 +30,7 @@ import { ErrorMessageComponent } from '../../shared/components/error-message/err
 export class BattleComponent implements OnInit {
   private battleService = inject(BattleService);
   private pokemonService = inject(PokemonService);
+  private translate = inject(TranslateService);
 
   // Estado de datos
   availablePokemons = signal<PokemonListItem[]>([]);
@@ -86,7 +89,7 @@ export class BattleComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error al cargar lista de Pokémon:', err);
-        this.error.set('Error al cargar la lista de Pokémon para el simulador.');
+        this.error.set(this.translate.instant('battle.errorLoadList'));
         this.loadingPokemons.set(false);
       }
     });
@@ -150,7 +153,7 @@ export class BattleComponent implements OnInit {
       },
       error: (err) => {
         console.error('Error al simular batalla:', err);
-        this.error.set('Error al simular la batalla. Inténtalo de nuevo.');
+        this.error.set(this.translate.instant('battle.errorSimulate'));
         this.loading.set(false);
         this.battleInProgress.set(false);
       }
@@ -175,8 +178,8 @@ export class BattleComponent implements OnInit {
   getWinnerText(): string {
     const result = this.battleResult();
     if (!result) return '';
-    if (result.winner === 0) return '¡Empate!';
-    if (result.winner === 1) return `¡${result.pokemon1.name} gana!`;
-    return `¡${result.pokemon2.name} gana!`;
+    if (result.winner === 0) return this.translate.instant('battle.draw');
+    if (result.winner === 1) return this.translate.instant('battle.winner', { name: result.pokemon1.name });
+    return this.translate.instant('battle.winner', { name: result.pokemon2.name });
   }
 }

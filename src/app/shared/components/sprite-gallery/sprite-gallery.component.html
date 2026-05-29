@@ -20,14 +20,14 @@
         [class.active]="showShiny()"
         [attr.aria-pressed]="showShiny()"
         (click)="toggleShiny()"
-        title="Alternar versión shiny">
+        [title]="'spriteGallery.toggleShiny' | translate">
         ✨
       </button>
     }
   </div>
 
   @if (hasGallery()) {
-    <div class="variant-tabs" role="tablist" aria-label="Variantes del sprite">
+    <div class="variant-tabs" role="tablist" [attr.aria-label]="'spriteGallery.variantsAria' | translate">
       @for (opt of availableVariants(); track opt.key) {
         <button
           type="button"

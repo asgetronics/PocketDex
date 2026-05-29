@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
 import { Observable, forkJoin, map, switchMap, of } from 'rxjs';
+import { TranslateService } from '@ngx-translate/core';
 import { BattleResult, PokemonDetail, PokemonListItem, PokemonType } from '../models';
 import { PokemonService } from './pokemon.service';
 import { TypeService } from './type.service';
@@ -20,6 +21,7 @@ const TIE_THRESHOLD = 5;
 export class BattleService {
   private pokemonService = inject(PokemonService);
   private typeService = inject(TypeService);
+  private translate = inject(TranslateService);
 
   simulate(pokemon1Id: number, pokemon2Id: number): Observable<BattleResult> {
     return forkJoin({
@@ -86,21 +88,26 @@ export class BattleService {
     score1: number, score2: number,
     winner: number
   ): string {
+    const t = this.translate;
     const lines: string[] = [];
-    lines.push(`${p1.name}: ${p1.stats.total} stats totales · ventaja de tipo x${adv1} → ${Math.round(score1)} pts.`);
-    lines.push(`${p2.name}: ${p2.stats.total} stats totales · ventaja de tipo x${adv2} → ${Math.round(score2)} pts.`);
+    lines.push(t.instant('battleExplain.statLine', {
+      name: p1.name, stats: p1.stats.total, adv: adv1, score: Math.round(score1)
+    }));
+    lines.push(t.instant('battleExplain.statLine', {
+      name: p2.name, stats: p2.stats.total, adv: adv2, score: Math.round(score2)
+    }));
     if (winner === 0) {
-      lines.push('Diferencia mínima entre ambos: empate técnico.');
+      lines.push(t.instant('battleExplain.tie'));
     } else {
       const w = winner === 1 ? p1 : p2;
       const l = winner === 1 ? p2 : p1;
       const wAdv = winner === 1 ? adv1 : adv2;
       const reason = wAdv >= 2
-        ? `aprovecha una clara ventaja de tipo (x${wAdv}) sobre ${l.name}`
+        ? t.instant('battleExplain.reasonAdvantage', { adv: wAdv, loser: l.name })
         : wAdv >= 1
-          ? `combina mejores estadísticas con un emparejamiento de tipos favorable`
-          : `gana por base de estadísticas a pesar de no tener ventaja de tipo`;
-      lines.push(`${w.name} ${reason}.`);
+          ? t.instant('battleExplain.reasonStats')
+          : t.instant('battleExplain.reasonBase');
+      lines.push(t.instant('battleExplain.winnerLine', { name: w.name, reason }));
     }
     return lines.join(' ');
   }

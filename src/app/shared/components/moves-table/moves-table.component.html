@@ -6,13 +6,13 @@
   [tableStyle]="{ 'min-width': '600px' }">
   <ng-template pTemplate="header">
     <tr>
-      <th pSortableColumn="learnLevel" style="width: 5rem">Nivel <p-sortIcon field="learnLevel" /></th>
-      <th>Movimiento</th>
-      <th style="width: 7rem">Tipo</th>
-      <th style="width: 6rem">Clase</th>
-      <th pSortableColumn="power" style="width: 5rem">Poder <p-sortIcon field="power" /></th>
-      <th style="width: 6rem">Precisión</th>
-      <th style="width: 4rem">PP</th>
+      <th pSortableColumn="learnLevel" style="width: 5rem">{{ 'moves.level' | translate }} <p-sortIcon field="learnLevel" /></th>
+      <th>{{ 'moves.move' | translate }}</th>
+      <th style="width: 7rem">{{ 'moves.type' | translate }}</th>
+      <th style="width: 6rem">{{ 'moves.class' | translate }}</th>
+      <th pSortableColumn="power" style="width: 5rem">{{ 'moves.power' | translate }} <p-sortIcon field="power" /></th>
+      <th style="width: 6rem">{{ 'moves.accuracy' | translate }}</th>
+      <th style="width: 4rem">{{ 'moves.pp' | translate }}</th>
     </tr>
   </ng-template>
   <ng-template pTemplate="body" let-move>
@@ -30,7 +30,7 @@
   </ng-template>
   <ng-template pTemplate="emptymessage">
     <tr>
-      <td colspan="7" class="moves-table__empty">Este Pokémon no aprende movimientos por nivel en la versión más reciente.</td>
+      <td colspan="7" class="moves-table__empty">{{ 'moves.empty' | translate }}</td>
     </tr>
   </ng-template>
 </p-table>

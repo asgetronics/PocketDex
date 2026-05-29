@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, ElementRef, OnDestroy, ViewChild, c
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
 import { Skeleton } from 'primeng/skeleton';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RecognitionService } from '../../core/services/recognition.service';
 import { RecognitionResponse } from '../../core/models';
 
@@ -12,7 +13,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-scan',
-  imports: [CommonModule, RouterLink, Skeleton],
+  imports: [CommonModule, RouterLink, Skeleton, TranslatePipe],
   templateUrl: './scan.component.html',
   styleUrl: './scan.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -23,6 +24,7 @@ export class ScanComponent implements OnDestroy {
 
   private recognitionService = inject(RecognitionService);
   private router = inject(Router);
+  private translate = inject(TranslateService);
 
   protected readonly activeTab = signal<ScanTab>('upload');
   protected readonly previewUrl = signal<string | null>(null);
@@ -93,11 +95,11 @@ export class ScanComponent implements OnDestroy {
 
   private handleFile(file: File): void {
     if (!ACCEPTED_MIME_TYPES.includes(file.type)) {
-      this.errorMessage.set('Formato no soportado. Usa JPEG, PNG o WEBP.');
+      this.errorMessage.set(this.translate.instant('scan.errorUnsupportedFormat'));
       return;
     }
     if (file.size > MAX_FILE_BYTES) {
-      this.errorMessage.set('La imagen supera el tamaño máximo de 5 MB.');
+      this.errorMessage.set(this.translate.instant('scan.errorFileTooLarge'));
       return;
     }
     this.errorMessage.set(null);
@@ -138,7 +140,7 @@ export class ScanComponent implements OnDestroy {
       });
     } catch (err) {
       console.error('Camera error:', err);
-      this.cameraError.set('No se pudo acceder a la cámara. Comprueba los permisos del navegador.');
+      this.cameraError.set(this.translate.instant('scan.errorCameraAccess'));
     }
   }
 
@@ -184,7 +186,7 @@ export class ScanComponent implements OnDestroy {
         this.isRecognizing.set(false);
         this.errorMessage.set(
           err?.error?.detail
-            ?? 'No se pudo identificar el Pokémon. Inténtalo de nuevo.'
+            ?? this.translate.instant('scan.errorRecognitionFailed')
         );
       }
     });

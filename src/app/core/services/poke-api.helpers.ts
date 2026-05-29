@@ -92,6 +92,11 @@ export function generationDisplayName(gen: number): string {
   return `Generación ${ROMAN[gen] ?? gen}`;
 }
 
+/** Numeral romano de una generación (1 → "I"), o el número como string si está fuera de rango. */
+export function generationRoman(gen: number): string {
+  return ROMAN[gen] ?? String(gen);
+}
+
 /** Construye un PokemonType "ligero" a partir del nombre interno (inglés en minúsculas). */
 export function buildPokemonType(nameEn: string): PokemonType {
   return {

@@ -1,11 +1,11 @@
 <div class="home-container">
   <!-- Header -->
   <header class="header">
-    <h1 class="title">Pokédex</h1>
-    <p class="subtitle">Explora el mundo Pokémon y descubre sus características</p>
+    <h1 class="title">{{ 'home.title' | translate }}</h1>
+    <p class="subtitle">{{ 'home.subtitle' | translate }}</p>
     <div class="header-actions">
-      <a routerLink="/scan" class="action-link scan-link">📷 Identificar por imagen</a>
-      <a routerLink="/battle" class="action-link battle-link">⚔️ Simulador de Batalla</a>
+      <a routerLink="/scan" class="action-link scan-link">📷 {{ 'home.scanLink' | translate }}</a>
+      <a routerLink="/battle" class="action-link battle-link">⚔️ {{ 'home.battleLink' | translate }}</a>
     </div>
   </header>
 
@@ -17,12 +17,12 @@
       [delay]="250"
       [minLength]="2"
       [forceSelection]="true"
-      placeholder="Buscar Pokémon por nombre…"
+      [placeholder]="'home.searchPlaceholder' | translate"
       styleClass="search-input"
       panelStyleClass="search-panel"
       optionLabel="name"
       [showEmptyMessage]="true"
-      emptyMessage="Sin coincidencias"
+      [emptyMessage]="'home.emptyMessage' | translate"
       (completeMethod)="onSearchComplete($event)"
       (onSelect)="onSearchSelect($event)">
       <ng-template let-item pTemplate="item">
@@ -45,15 +45,15 @@
   <!-- Barra de filtros -->
   <div class="filter-bar">
     <div class="filter-group">
-      <label for="generation-filter" class="filter-label">Generación:</label>
+      <label for="generation-filter" class="filter-label">{{ 'home.generationLabel' | translate }}</label>
       <select
         id="generation-filter"
         class="filter-select"
         [value]="selectedGeneration() || ''"
         (change)="onGenerationChange($event)">
-        <option value="">Todas</option>
+        <option value="">{{ 'home.allGenerations' | translate }}</option>
         @for (gen of generations(); track gen.id) {
-          <option [value]="gen.id">{{ gen.name }} - {{ gen.region }}</option>
+          <option [value]="gen.id">{{ 'generation.label' | translate:{ roman: gen.roman } }} - {{ gen.region }}</option>
         }
       </select>
     </div>
@@ -62,20 +62,20 @@
       class="clear-button"
       (click)="clearFilters()"
       type="button">
-      Limpiar filtros
+      {{ 'home.clearFilters' | translate }}
     </button>
   </div>
 
   <!-- Filtro de tipos por chips -->
-  <div class="type-filter" role="group" aria-label="Filtrar por tipo">
-    <span class="type-filter-label">Tipo:</span>
+  <div class="type-filter" role="group" [attr.aria-label]="'home.filterByType' | translate">
+    <span class="type-filter-label">{{ 'home.typeLabel' | translate }}</span>
     <button
       type="button"
       class="type-chip type-chip--all"
       [class.selected]="!selectedType()"
       [attr.aria-pressed]="!selectedType()"
       (click)="selectType(null)">
-      Todos
+      {{ 'home.allTypes' | translate }}
     </button>
     @for (type of types(); track type.id) {
       <button
@@ -91,13 +91,13 @@
   <!-- Contador de resultados -->
   @if (!loading() && !error()) {
     <div class="results-count" aria-live="polite">
-      {{ totalCount() }} Pokémon encontrados
+      {{ 'home.resultsCount' | translate:{ count: totalCount() } }}
     </div>
   }
 
   <!-- Loading: skeletons en grid -->
   @if (loading()) {
-    <div class="pokemon-grid" aria-label="Cargando Pokémon">
+    <div class="pokemon-grid" [attr.aria-label]="'home.loadingPokemon' | translate">
       @for (placeholder of skeletonPlaceholders; track $index) {
         <div class="skeleton-card">
           <p-skeleton shape="circle" size="6rem" styleClass="skeleton-sprite" />
@@ -129,9 +129,9 @@
 
     } @else {
       <div class="no-results">
-        <p>No se encontraron Pokémon con los filtros seleccionados</p>
+        <p>{{ 'home.noResults' | translate }}</p>
         <button class="clear-button" (click)="clearFilters()" type="button">
-          Limpiar filtros
+          {{ 'home.clearFilters' | translate }}
         </button>
       </div>
     }
@@ -140,7 +140,7 @@
   <!-- Sentinel para IntersectionObserver (siempre en el DOM) -->
   <div #scrollSentinel class="scroll-sentinel" aria-hidden="true"></div>
   @if (loadingMore()) {
-    <div class="loading-more" aria-live="polite" aria-label="Cargando más Pokémon">
+    <div class="loading-more" aria-live="polite" [attr.aria-label]="'home.loadingMore' | translate">
       <app-loading-spinner />
     </div>
   }

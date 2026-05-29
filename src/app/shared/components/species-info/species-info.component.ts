@@ -1,9 +1,10 @@
 import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
+import { TranslatePipe } from '@ngx-translate/core';
 import { GenderRatio } from '../../../core/models';
 
 @Component({
   selector: 'app-species-info',
-  imports: [],
+  imports: [TranslatePipe],
   templateUrl: './species-info.component.html',
   styleUrl: './species-info.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush

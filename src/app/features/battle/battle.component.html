@@ -1,9 +1,9 @@
 <div class="battle-container">
   <!-- Header -->
   <header class="header">
-    <h1 class="title">⚔️ Simulador de Batalla</h1>
-    <p class="subtitle">Selecciona dos Pokémon y descubre quién ganaría en combate</p>
-    <a routerLink="/home" class="home-link">← Volver al Listado</a>
+    <h1 class="title">{{ 'battle.title' | translate }}</h1>
+    <p class="subtitle">{{ 'battle.subtitle' | translate }}</p>
+    <a routerLink="/home" class="home-link">{{ 'battle.backToList' | translate }}</a>
   </header>
 
   <!-- Loading inicial -->
@@ -24,16 +24,16 @@
       <div class="selection-area">
         <!-- Pokémon 1 -->
         <div class="pokemon-selector">
-          <h2 class="selector-title">Pokémon 1</h2>
+          <h2 class="selector-title">{{ 'battle.pokemon1' | translate }}</h2>
           <div class="search-container">
-            <input 
+            <input
               type="text"
               class="search-input"
-              placeholder="Buscar por nombre o número..."
+              [placeholder]="'battle.searchPlaceholder' | translate"
               [(ngModel)]="searchTerm1"
               (focus)="showDropdown1.set(true)"
               (blur)="onBlurDropdown1()"
-              aria-label="Buscar Pokémon 1" />
+              [attr.aria-label]="'battle.searchAriaLabel1' | translate" />
 
             @if (showDropdown1() && searchTerm1()) {
               <div class="dropdown">
@@ -63,20 +63,20 @@
           }
         </div>
 
-        <div class="vs-divider">VS</div>
+        <div class="vs-divider">{{ 'battle.vs' | translate }}</div>
 
         <!-- Pokémon 2 -->
         <div class="pokemon-selector">
-          <h2 class="selector-title">Pokémon 2</h2>
+          <h2 class="selector-title">{{ 'battle.pokemon2' | translate }}</h2>
           <div class="search-container">
-            <input 
+            <input
               type="text"
               class="search-input"
-              placeholder="Buscar por nombre o número..."
+              [placeholder]="'battle.searchPlaceholder' | translate"
               [(ngModel)]="searchTerm2"
               (focus)="showDropdown2.set(true)"
               (blur)="onBlurDropdown2()"
-              aria-label="Buscar Pokémon 2" />
+              [attr.aria-label]="'battle.searchAriaLabel2' | translate" />
 
             @if (showDropdown2() && searchTerm2()) {
               <div class="dropdown">
@@ -114,7 +114,7 @@
           [disabled]="!canStartBattle()"
           (click)="startBattle()"
           type="button">
-          Iniciar Batalla ⚔️
+          {{ 'battle.startBattle' | translate }}
         </button>
       </div>
     }
@@ -123,7 +123,7 @@
     @if (loading()) {
       <div class="battle-loading">
         <app-loading-spinner />
-        <p class="loading-text">¡La batalla está en curso!</p>
+        <p class="loading-text">{{ 'battle.battleInProgress' | translate }}</p>
       </div>
     }
 
@@ -141,12 +141,12 @@
               class="result-image" />
             <h3 class="result-name">{{ battleResult()!.pokemon1.name }}</h3>
             <div class="result-score">
-              <span class="score-label">Puntuación:</span>
+              <span class="score-label">{{ 'battle.score' | translate }}</span>
               <span class="score-value">{{ battleResult()!.pokemon1Score.toFixed(1) }}</span>
             </div>
             <div class="result-stats">
-              <p>Stats Totales: {{ battleResult()!.pokemon1TotalStats }}</p>
-              <p>Ventaja de Tipo: {{ battleResult()!.pokemon1TypeAdvantage.toFixed(2) }}x</p>
+              <p>{{ 'battle.totalStats' | translate }} {{ battleResult()!.pokemon1TotalStats }}</p>
+              <p>{{ 'battle.typeAdvantage' | translate }} {{ battleResult()!.pokemon1TypeAdvantage.toFixed(2) }}x</p>
             </div>
           </div>
 
@@ -158,19 +158,19 @@
               class="result-image" />
             <h3 class="result-name">{{ battleResult()!.pokemon2.name }}</h3>
             <div class="result-score">
-              <span class="score-label">Puntuación:</span>
+              <span class="score-label">{{ 'battle.score' | translate }}</span>
               <span class="score-value">{{ battleResult()!.pokemon2Score.toFixed(1) }}</span>
             </div>
             <div class="result-stats">
-              <p>Stats Totales: {{ battleResult()!.pokemon2TotalStats }}</p>
-              <p>Ventaja de Tipo: {{ battleResult()!.pokemon2TypeAdvantage.toFixed(2) }}x</p>
+              <p>{{ 'battle.totalStats' | translate }} {{ battleResult()!.pokemon2TotalStats }}</p>
+              <p>{{ 'battle.typeAdvantage' | translate }} {{ battleResult()!.pokemon2TypeAdvantage.toFixed(2) }}x</p>
             </div>
           </div>
         </div>
 
         <!-- Explicación -->
         <div class="explanation">
-          <h3 class="explanation-title">Análisis del Combate</h3>
+          <h3 class="explanation-title">{{ 'battle.combatAnalysis' | translate }}</h3>
           <p class="explanation-text">{{ battleResult()!.explanation }}</p>
         </div>
 
@@ -180,13 +180,13 @@
             class="action-button secondary"
             (click)="resetBattle()"
             type="button">
-            Reiniciar Batalla
+            {{ 'battle.resetBattle' | translate }}
           </button>
           <button 
             class="action-button primary"
             (click)="changePokemon()"
             type="button">
-            Cambiar Pokémon
+            {{ 'battle.changePokemon' | translate }}
           </button>
         </div>
       </div>

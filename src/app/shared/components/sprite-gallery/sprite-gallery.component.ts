@@ -1,4 +1,5 @@
 import { ChangeDetectionStrategy, Component, computed, effect, inject, input, signal } from '@angular/core';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { SpriteVariants } from '../../../core/models';
 import { ConfigService } from '../../../core/services/config.service';
 import { Sprite3dViewerComponent } from '../sprite-3d-viewer/sprite-3d-viewer.component';
@@ -11,16 +12,22 @@ interface VariantOption {
   hint: string;
 }
 
-const VARIANT_OPTIONS: VariantOption[] = [
-  { key: 'officialArtwork', label: 'Artwork', hint: 'Ilustración oficial' },
-  { key: 'animated', label: 'Animado', hint: 'GIF de Pokémon Showdown' },
-  { key: 'home3D', label: 'HOME 3D', hint: 'Render 3D oficial (rotable si hay modelo disponible)' },
-  { key: 'pixelGen5', label: 'Pixel Gen V', hint: 'Sprite animado de Black/White' }
+interface VariantDefinition {
+  key: VariantKey;
+  labelKey: string;
+  hintKey: string;
+}
+
+const VARIANT_OPTIONS: VariantDefinition[] = [
+  { key: 'officialArtwork', labelKey: 'spriteGallery.officialArtworkLabel', hintKey: 'spriteGallery.officialArtworkHint' },
+  { key: 'animated', labelKey: 'spriteGallery.animatedLabel', hintKey: 'spriteGallery.animatedHint' },
+  { key: 'home3D', labelKey: 'spriteGallery.home3DLabel', hintKey: 'spriteGallery.home3DHint' },
+  { key: 'pixelGen5', labelKey: 'spriteGallery.pixelGen5Label', hintKey: 'spriteGallery.pixelGen5Hint' }
 ];
 
 @Component({
   selector: 'app-sprite-gallery',
-  imports: [Sprite3dViewerComponent],
+  imports: [Sprite3dViewerComponent, TranslatePipe],
   templateUrl: './sprite-gallery.component.html',
   styleUrl: './sprite-gallery.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -33,6 +40,7 @@ export class SpriteGalleryComponent {
   alt = input<string>('Pokémon');
 
   private config = inject(ConfigService);
+  private translate = inject(TranslateService);
 
   protected readonly showShiny = signal<boolean>(false);
   protected readonly activeVariant = signal<VariantKey>('officialArtwork');
@@ -41,10 +49,16 @@ export class SpriteGalleryComponent {
   protected readonly availableVariants = computed<VariantOption[]>(() => {
     const v = this.variants();
     if (!v) return [];
-    return VARIANT_OPTIONS.filter(opt => {
-      const pair = v[opt.key];
-      return !!(pair?.normal || pair?.shiny);
-    });
+    return VARIANT_OPTIONS
+      .filter(opt => {
+        const pair = v[opt.key];
+        return !!(pair?.normal || pair?.shiny);
+      })
+      .map(opt => ({
+        key: opt.key,
+        label: this.translate.instant(opt.labelKey),
+        hint: this.translate.instant(opt.hintKey)
+      }));
   });
 
   protected readonly model3dUrl = computed<string | null>(() => {

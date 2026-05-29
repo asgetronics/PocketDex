@@ -2,6 +2,7 @@ import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/cor
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { ConfigService } from '../../core/services/config.service';
 import { CacheService } from '../../core/services/cache.service';
 import { AppConfig, AppConfigOverrides } from '../../core/models';
@@ -11,7 +12,7 @@ type SettingsTab = 'pokeapi' | 'recognition' | 'model3d' | 'cache';
 @Component({
   selector: 'app-settings',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, RouterLink],
+  imports: [CommonModule, ReactiveFormsModule, RouterLink, TranslatePipe],
   templateUrl: './settings.component.html',
   styleUrl: './settings.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -20,6 +21,7 @@ export class SettingsComponent {
   private config = inject(ConfigService);
   private cache = inject(CacheService);
   private fb = inject(FormBuilder);
+  private translate = inject(TranslateService);
 
   readonly defaults: AppConfig = this.config.getDefaults();
   readonly form: FormGroup;
@@ -29,11 +31,11 @@ export class SettingsComponent {
   protected readonly cacheCount = signal<number>(this.cache.size());
 
   protected readonly activeTab = signal<SettingsTab>('pokeapi');
-  protected readonly tabs: { key: SettingsTab; label: string }[] = [
-    { key: 'pokeapi', label: 'PokéAPI' },
-    { key: 'recognition', label: 'Reconocimiento' },
-    { key: 'model3d', label: 'Modelos 3D' },
-    { key: 'cache', label: 'Caché' }
+  protected readonly tabs: { key: SettingsTab; labelKey: string }[] = [
+    { key: 'pokeapi', labelKey: 'settings.tabs.pokeapi' },
+    { key: 'recognition', labelKey: 'settings.tabs.recognition' },
+    { key: 'model3d', labelKey: 'settings.tabs.model3d' },
+    { key: 'cache', labelKey: 'settings.tabs.cache' }
   ];
 
   protected setTab(tab: SettingsTab): void {
@@ -58,7 +60,7 @@ export class SettingsComponent {
   protected save(): void {
     const v = this.form.value as AppConfigOverrides;
     this.config.updateOverrides(v);
-    this.flash('Configuración guardada.');
+    this.flash(this.translate.instant('settings.toast.saved'));
   }
 
   protected resetToDefaults(): void {
@@ -69,13 +71,13 @@ export class SettingsComponent {
       model3dUrlPattern: '',
       model3dShinyUrlPattern: ''
     });
-    this.flash('Configuración restablecida a los valores por defecto.');
+    this.flash(this.translate.instant('settings.toast.reset'));
   }
 
   protected clearCache(): void {
     this.cache.clearAll();
     this.cacheCount.set(this.cache.size());
-    this.flash('Caché de sessionStorage vaciada.');
+    this.flash(this.translate.instant('settings.toast.cacheCleared'));
   }
 
   protected toggleApiKeyVisibility(): void {

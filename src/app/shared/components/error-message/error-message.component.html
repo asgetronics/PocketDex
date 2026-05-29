@@ -3,7 +3,7 @@
   <p class="error-text">{{ message() }}</p>
   @if (showRetry()) {
     <button class="retry-button" (click)="onRetry()" type="button">
-      Reintentar
+      {{ 'errorMessage.retry' | translate }}
     </button>
   }
 </div>

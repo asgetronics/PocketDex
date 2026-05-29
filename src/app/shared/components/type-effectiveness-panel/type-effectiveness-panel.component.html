@@ -1,5 +1,5 @@
-<section class="effectiveness-panel" aria-label="Eficacia de tipos contra este Pokémon">
-  <h3 class="panel-title">Eficacia contra tipos</h3>
+<section class="effectiveness-panel" [attr.aria-label]="'typeEffectiveness.sectionAria' | translate">
+  <h3 class="panel-title">{{ 'typeEffectiveness.title' | translate }}</h3>
 
   @if (loading()) {
     <div class="panel-skeletons" aria-hidden="true">
@@ -8,17 +8,17 @@
       <p-skeleton width="100%" height="2.5rem" />
     </div>
   } @else if (error()) {
-    <p class="panel-error">No se pudo cargar la información de eficacia.</p>
+    <p class="panel-error">{{ 'typeEffectiveness.error' | translate }}</p>
   } @else if (!hasData()) {
-    <p class="panel-empty">Sin debilidades ni resistencias destacables.</p>
+    <p class="panel-empty">{{ 'typeEffectiveness.empty' | translate }}</p>
   } @else {
     @if (groups().veryWeak.length) {
       <div class="effectiveness-row row--very-weak">
-        <span class="row-label">Muy débil contra (×4)</span>
+        <span class="row-label">{{ 'typeEffectiveness.veryWeak' | translate }}</span>
         <div class="row-badges">
           @for (entry of groups().veryWeak; track entry.type.id) {
-            <span class="effect-badge effect-badge--x4" [style.background-color]="entry.type.color" [attr.aria-label]="entry.type.name + ' multiplica daño por 4'">
-              <span class="effect-badge-name">{{ entry.type.name }}</span>
+            <span class="effect-badge effect-badge--x4" [style.background-color]="entry.type.color" [attr.aria-label]="'typeEffectiveness.ariaX4' | translate:{ name: ('types.' + entry.type.nameEn | translate) }">
+              <span class="effect-badge-name">{{ 'types.' + entry.type.nameEn | translate }}</span>
               <span class="effect-badge-mult">{{ formatMultiplier(entry.multiplier) }}</span>
             </span>
           }
@@ -27,11 +27,11 @@
     }
     @if (groups().weak.length) {
       <div class="effectiveness-row row--weak">
-        <span class="row-label">Débil contra (×2)</span>
+        <span class="row-label">{{ 'typeEffectiveness.weak' | translate }}</span>
         <div class="row-badges">
           @for (entry of groups().weak; track entry.type.id) {
-            <span class="effect-badge" [style.background-color]="entry.type.color" [attr.aria-label]="entry.type.name + ' multiplica daño por 2'">
-              <span class="effect-badge-name">{{ entry.type.name }}</span>
+            <span class="effect-badge" [style.background-color]="entry.type.color" [attr.aria-label]="'typeEffectiveness.ariaX2' | translate:{ name: ('types.' + entry.type.nameEn | translate) }">
+              <span class="effect-badge-name">{{ 'types.' + entry.type.nameEn | translate }}</span>
               <span class="effect-badge-mult">{{ formatMultiplier(entry.multiplier) }}</span>
             </span>
           }
@@ -40,11 +40,11 @@
     }
     @if (groups().resistant.length) {
       <div class="effectiveness-row row--resistant">
-        <span class="row-label">Resistente a (×½)</span>
+        <span class="row-label">{{ 'typeEffectiveness.resistant' | translate }}</span>
         <div class="row-badges">
           @for (entry of groups().resistant; track entry.type.id) {
-            <span class="effect-badge" [style.background-color]="entry.type.color" [attr.aria-label]="entry.type.name + ' multiplica daño por 0.5'">
-              <span class="effect-badge-name">{{ entry.type.name }}</span>
+            <span class="effect-badge" [style.background-color]="entry.type.color" [attr.aria-label]="'typeEffectiveness.ariaHalf' | translate:{ name: ('types.' + entry.type.nameEn | translate) }">
+              <span class="effect-badge-name">{{ 'types.' + entry.type.nameEn | translate }}</span>
               <span class="effect-badge-mult">{{ formatMultiplier(entry.multiplier) }}</span>
             </span>
           }
@@ -53,11 +53,11 @@
     }
     @if (groups().veryResistant.length) {
       <div class="effectiveness-row row--very-resistant">
-        <span class="row-label">Muy resistente a (×¼)</span>
+        <span class="row-label">{{ 'typeEffectiveness.veryResistant' | translate }}</span>
         <div class="row-badges">
           @for (entry of groups().veryResistant; track entry.type.id) {
-            <span class="effect-badge" [style.background-color]="entry.type.color" [attr.aria-label]="entry.type.name + ' multiplica daño por 0.25'">
-              <span class="effect-badge-name">{{ entry.type.name }}</span>
+            <span class="effect-badge" [style.background-color]="entry.type.color" [attr.aria-label]="'typeEffectiveness.ariaQuarter' | translate:{ name: ('types.' + entry.type.nameEn | translate) }">
+              <span class="effect-badge-name">{{ 'types.' + entry.type.nameEn | translate }}</span>
               <span class="effect-badge-mult">{{ formatMultiplier(entry.multiplier) }}</span>
             </span>
           }
@@ -66,11 +66,11 @@
     }
     @if (groups().immune.length) {
       <div class="effectiveness-row row--immune">
-        <span class="row-label">Inmune a (×0)</span>
+        <span class="row-label">{{ 'typeEffectiveness.immune' | translate }}</span>
         <div class="row-badges">
           @for (entry of groups().immune; track entry.type.id) {
-            <span class="effect-badge effect-badge--immune" [style.background-color]="entry.type.color" [attr.aria-label]="entry.type.name + ' no causa daño'">
-              <span class="effect-badge-name">{{ entry.type.name }}</span>
+            <span class="effect-badge effect-badge--immune" [style.background-color]="entry.type.color" [attr.aria-label]="'typeEffectiveness.ariaImmune' | translate:{ name: ('types.' + entry.type.nameEn | translate) }">
+              <span class="effect-badge-name">{{ 'types.' + entry.type.nameEn | translate }}</span>
               <span class="effect-badge-mult">{{ formatMultiplier(entry.multiplier) }}</span>
             </span>
           }

@@ -2,6 +2,6 @@
   class="type-badge"
   [class.selected]="selected()"
   [style.background-color]="type().color"
-  [attr.aria-label]="'Tipo: ' + type().name">
-  {{ type().name }}
+  [attr.aria-label]="'typeBadge.label' | translate:{ name: ('types.' + type().nameEn | translate) }">
+  {{ 'types.' + type().nameEn | translate }}
 </span>

@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { Skeleton } from 'primeng/skeleton';
 import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from 'primeng/autocomplete';
+import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PokemonService } from '../../core/services/pokemon.service';
 import { GenerationService } from '../../core/services/generation.service';
 import { TypeService } from '../../core/services/type.service';
@@ -24,7 +25,8 @@ import { TypeBadgeComponent } from '../../shared/components/type-badge/type-badg
     PokemonCardComponent,
     LoadingSpinnerComponent,
     ErrorMessageComponent,
-    TypeBadgeComponent
+    TypeBadgeComponent,
+    TranslatePipe
   ],
   templateUrl: './home.component.html',
   styleUrl: './home.component.scss',
@@ -37,6 +39,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private generationService = inject(GenerationService);
   private typeService = inject(TypeService);
   private router = inject(Router);
+  private translate = inject(TranslateService);
 
   // Autocompletado
   searchValue: PokemonListItem | string = '';
@@ -129,7 +132,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
           this.loadingMore.set(false);
         },
         error: () => {
-          this.error.set('Error al cargar la lista de Pokémon. Por favor, verifica que el servidor esté en ejecución.');
+          this.error.set(this.translate.instant('home.loadError'));
           this.loading.set(false);
           this.loadingMore.set(false);
         }

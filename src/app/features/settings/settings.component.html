@@ -1,14 +1,13 @@
 <section class="container py-4 settings-page">
   <header class="d-flex align-items-center mb-4">
-    <a routerLink="/home" class="btn btn-link text-decoration-none ps-0">← Volver</a>
-    <h1 class="ms-2 mb-0">Configuración</h1>
+    <a routerLink="/home" class="btn btn-link text-decoration-none ps-0">← {{ 'settings.header.back' | translate }}</a>
+    <h1 class="ms-2 mb-0">{{ 'settings.header.title' | translate }}</h1>
   </header>
 
   <p class="text-muted">
-    Estos ajustes <strong>sobreescriben</strong> los valores definidos en
-    <code>environment.ts</code> y <code>secrets.ts</code>. Se guardan en
-    <code>localStorage</code> (persisten entre sesiones del navegador). Deja un campo en
-    blanco para usar el valor por defecto.
+    {{ 'settings.intro.before' | translate }} <strong>{{ 'settings.intro.override' | translate }}</strong> {{ 'settings.intro.middle' | translate }}
+    <code>environment.ts</code> {{ 'settings.intro.and' | translate }} <code>secrets.ts</code>. {{ 'settings.intro.stored' | translate }}
+    <code>localStorage</code> {{ 'settings.intro.persist' | translate }}
   </p>
 
   @if (toastMessage()) {
@@ -16,7 +15,7 @@
   }
 
   <div class="settings-layout mt-4">
-    <nav class="settings-tabs" role="tablist" aria-label="Secciones de configuración">
+    <nav class="settings-tabs" role="tablist" [attr.aria-label]="'settings.tabs.ariaLabel' | translate">
       @for (t of tabs; track t.key) {
         <button
           type="button"
@@ -25,7 +24,7 @@
           [class.active]="activeTab() === t.key"
           [attr.aria-selected]="activeTab() === t.key"
           (click)="setTab(t.key)">
-          {{ t.label }}
+          {{ t.labelKey | translate }}
         </button>
       }
     </nav>
@@ -37,16 +36,14 @@
           @if (activeTab() === 'pokeapi') {
             <fieldset class="card">
               <div class="card-body">
-                <legend class="h5 mb-3">PokéAPI</legend>
+                <legend class="h5 mb-3">{{ 'settings.pokeapi.legend' | translate }}</legend>
                 <p class="text-muted small mb-3">
-                  Fuente principal de datos: provee el listado de la Pokédex, las fichas
-                  (tipos, estadísticas, movimientos, evoluciones) y los sprites. Se usa en
-                  prácticamente toda la app y sus respuestas se cachean en
+                  {{ 'settings.pokeapi.description.before' | translate }}
                   <code>sessionStorage</code>.
                 </p>
 
                 <div class="mb-3">
-                  <label for="pokeApiBaseUrl" class="form-label">URL base de PokéAPI</label>
+                  <label for="pokeApiBaseUrl" class="form-label">{{ 'settings.pokeapi.baseUrlLabel' | translate }}</label>
                   <input
                     id="pokeApiBaseUrl"
                     class="form-control"
@@ -56,7 +53,7 @@
                     autocomplete="off"
                   />
                   <div class="form-text">
-                    Valor por defecto: <code>{{ defaults.pokeApiBaseUrl }}</code>
+                    {{ 'settings.common.defaultValue' | translate }} <code>{{ defaults.pokeApiBaseUrl }}</code>
                   </div>
                 </div>
               </div>
@@ -66,19 +63,18 @@
           @if (activeTab() === 'recognition') {
             <fieldset class="card" formGroupName="recognition">
               <div class="card-body">
-                <legend class="h5 mb-3">Reconocimiento (Vision LLM)</legend>
+                <legend class="h5 mb-3">{{ 'settings.recognition.legend' | translate }}</legend>
                 <p class="text-muted small mb-3">
-                  Endpoint OpenAI-compatible (chat/completions con <code>image_url</code>).
-                  Por defecto se usa Pollinations.
+                  {{ 'settings.recognition.description.before' | translate }} <code>image_url</code>{{ 'settings.recognition.description.after' | translate }}
                 </p>
                 <div class="alert alert-warning small py-2 px-3 mb-3">
-                  <strong>Importante:</strong> es necesario registrarse en
+                  <strong>{{ 'settings.recognition.warning.label' | translate }}</strong> {{ 'settings.recognition.warning.before' | translate }}
                   <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a>
-                  y pegar el token aquí abajo en "API key".
+                  {{ 'settings.recognition.warning.after' | translate }}
                 </div>
 
                 <div class="mb-3">
-                  <label for="recBaseUrl" class="form-label">URL del endpoint</label>
+                  <label for="recBaseUrl" class="form-label">{{ 'settings.recognition.endpointLabel' | translate }}</label>
                   <input
                     id="recBaseUrl"
                     class="form-control"
@@ -88,12 +84,12 @@
                     autocomplete="off"
                   />
                   <div class="form-text">
-                    Por defecto: <code>{{ defaults.recognition.baseUrl }}</code>
+                    {{ 'settings.common.default' | translate }} <code>{{ defaults.recognition.baseUrl }}</code>
                   </div>
                 </div>
 
                 <div class="mb-3">
-                  <label for="recModel" class="form-label">Modelo</label>
+                  <label for="recModel" class="form-label">{{ 'settings.recognition.modelLabel' | translate }}</label>
                   <input
                     id="recModel"
                     class="form-control"
@@ -103,38 +99,38 @@
                     autocomplete="off"
                   />
                   <div class="form-text">
-                    Por defecto: <code>{{ defaults.recognition.model }}</code>.
+                    {{ 'settings.common.default' | translate }} <code>{{ defaults.recognition.model }}</code>.
                   </div>
                 </div>
 
                 <div class="mb-3">
-                  <label for="recApiKey" class="form-label">API key (Bearer)</label>
+                  <label for="recApiKey" class="form-label">{{ 'settings.recognition.apiKeyLabel' | translate }}</label>
                   <div class="input-group">
                     <input
                       id="recApiKey"
                       class="form-control"
                       formControlName="apiKey"
                       [type]="showApiKey() ? 'text' : 'password'"
-                      placeholder="(opcional)"
+                      [placeholder]="'settings.recognition.apiKeyPlaceholder' | translate"
                       autocomplete="off"
                     />
                     <button
                       type="button"
                       class="btn btn-outline-secondary"
                       (click)="toggleApiKeyVisibility()"
-                      [attr.aria-label]="showApiKey() ? 'Ocultar API key' : 'Mostrar API key'"
+                      [attr.aria-label]="(showApiKey() ? 'settings.recognition.hideApiKey' : 'settings.recognition.showApiKey') | translate"
                     >
-                      {{ showApiKey() ? 'Ocultar' : 'Mostrar' }}
+                      {{ (showApiKey() ? 'settings.common.hide' : 'settings.common.show') | translate }}
                     </button>
                   </div>
                   <div class="form-text">
-                    Se envía como <code>Authorization: Bearer …</code>. Se almacena en
-                    <code>localStorage</code> de tu navegador.
+                    {{ 'settings.recognition.apiKeyHelp.before' | translate }} <code>Authorization: Bearer …</code>. {{ 'settings.recognition.apiKeyHelp.middle' | translate }}
+                    <code>localStorage</code> {{ 'settings.recognition.apiKeyHelp.after' | translate }}
                   </div>
                 </div>
 
                 <div class="mb-3">
-                  <label for="recSystemPrompt" class="form-label">System prompt</label>
+                  <label for="recSystemPrompt" class="form-label">{{ 'settings.recognition.systemPromptLabel' | translate }}</label>
                   <textarea
                     id="recSystemPrompt"
                     class="form-control"
@@ -143,8 +139,8 @@
                     [placeholder]="defaults.recognition.systemPrompt"
                   ></textarea>
                   <div class="form-text">
-                    Deja en blanco para usar el prompt por defecto, que obliga al modelo a devolver JSON
-                    con <code>pokemonName</code>, <code>confidence</code> y <code>alternatives</code>.
+                    {{ 'settings.recognition.systemPromptHelp.before' | translate }}
+                    <code>pokemonName</code>, <code>confidence</code> {{ 'settings.recognition.systemPromptHelp.and' | translate }} <code>alternatives</code>.
                   </div>
                 </div>
               </div>
@@ -154,15 +150,13 @@
           @if (activeTab() === 'model3d') {
             <fieldset class="card">
               <div class="card-body">
-                <legend class="h5 mb-3">Modelos 3D</legend>
+                <legend class="h5 mb-3">{{ 'settings.model3d.legend' | translate }}</legend>
                 <p class="text-muted small mb-3">
-                  Modelos <code>.glb</code> que se muestran en la pestaña 3D rotable de la
-                  ficha de cada Pokémon (visor <code>&lt;model-viewer&gt;</code>). Si una URL
-                  falla o se deja en blanco, esa variante se desactiva y se cae al sprite normal.
+                  {{ 'settings.model3d.description.before' | translate }} <code>.glb</code> {{ 'settings.model3d.description.middle' | translate }} <code>&lt;model-viewer&gt;</code>{{ 'settings.model3d.description.after' | translate }}
                 </p>
 
                 <div class="mb-3">
-                  <label for="model3dUrlPattern" class="form-label">Patrón de URL (normal)</label>
+                  <label for="model3dUrlPattern" class="form-label">{{ 'settings.model3d.urlPatternLabel' | translate }}</label>
                   <input
                     id="model3dUrlPattern"
                     class="form-control"
@@ -174,7 +168,7 @@
                 </div>
 
                 <div class="mb-3">
-                  <label for="model3dShinyUrlPattern" class="form-label">Patrón de URL (variocolor)</label>
+                  <label for="model3dShinyUrlPattern" class="form-label">{{ 'settings.model3d.shinyUrlPatternLabel' | translate }}</label>
                   <input
                     id="model3dShinyUrlPattern"
                     class="form-control"
@@ -186,31 +180,29 @@
                 </div>
 
                 <div class="form-text">
-                  Usa <code>&#123;id&#125;</code> como marcador del número Pokédex Nacional.
+                  {{ 'settings.model3d.idHelp.before' | translate }} <code>&#123;id&#125;</code> {{ 'settings.model3d.idHelp.after' | translate }}
                 </div>
               </div>
             </fieldset>
           }
 
           <div class="d-flex flex-wrap gap-2 mt-3">
-            <button type="submit" class="btn btn-primary">Guardar</button>
+            <button type="submit" class="btn btn-primary">{{ 'settings.buttons.save' | translate }}</button>
             <button type="button" class="btn btn-outline-secondary" (click)="resetToDefaults()">
-              Restablecer por defecto
+              {{ 'settings.buttons.reset' | translate }}
             </button>
           </div>
         </form>
       } @else {
         <section class="card">
           <div class="card-body">
-            <h2 class="h5">Caché (sessionStorage)</h2>
+            <h2 class="h5">{{ 'settings.cache.heading' | translate }}</h2>
             <p class="text-muted small">
-              La aplicación cachea las respuestas de PokéAPI en <code>sessionStorage</code> para no
-              saturar la API externa. La caché se borra automáticamente al cerrar la pestaña, o puedes
-              vaciarla aquí manualmente.
+              {{ 'settings.cache.description.before' | translate }} <code>sessionStorage</code> {{ 'settings.cache.description.after' | translate }}
             </p>
-            <p>Entradas en caché actualmente: <strong>{{ cacheCount() }}</strong></p>
+            <p>{{ 'settings.cache.currentEntries' | translate }} <strong>{{ cacheCount() }}</strong></p>
             <button type="button" class="btn btn-outline-danger" (click)="clearCache()">
-              Limpiar caché
+              {{ 'settings.buttons.clearCache' | translate }}
             </button>
           </div>
         </section>

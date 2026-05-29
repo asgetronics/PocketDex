@@ -1,5 +1,6 @@
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
 import { Skeleton } from 'primeng/skeleton';
+import { TranslatePipe } from '@ngx-translate/core';
 import { PokemonType, TypeEffectiveness } from '../../../core/models';
 import { TypeService } from '../../../core/services/type.service';
 
@@ -26,7 +27,7 @@ const EMPTY_GROUPS: EffectivenessGroups = {
 
 @Component({
   selector: 'app-type-effectiveness-panel',
-  imports: [Skeleton],
+  imports: [Skeleton, TranslatePipe],
   templateUrl: './type-effectiveness-panel.component.html',
   styleUrl: './type-effectiveness-panel.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
