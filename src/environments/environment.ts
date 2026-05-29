@@ -4,7 +4,7 @@ export const environment = {
   pokeApiBaseUrl: 'https://pokeapi.co/api/v2',
 
   recognition: {
-    baseUrl: 'https://text.pollinations.ai/openai/v1/chat/completions',
+    baseUrl: 'https://gen.pollinations.ai/v1/chat/completions',
     model: 'openai-large',
     systemPrompt:
       'You are a Pokédex assistant. Identify which Pokémon (gen I to gen IX, IDs 1-1025) is shown in the image.\n' +
