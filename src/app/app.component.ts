@@ -28,7 +28,7 @@ import { MatIconModule } from '@angular/material/icon';
     </main>
 
     <footer class="text-center py-4 mt-5 text-muted bg-light border-top">
-      <small>Pokédex App &copy; 2024</small>
+      <small>Pokédex App &copy; 2026</small>
     </footer>
   `,
   styles: [`
