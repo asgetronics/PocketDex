@@ -246,6 +246,15 @@ export class PokemonService {
     );
   }
 
+  /**
+   * Versión ligera de `getById`: una única petición (cacheada) a `/pokemon/{id}` que devuelve
+   * un `PokemonListItem` con tipos, sprite y número, sin traer habilidades ni movimientos.
+   * Útil para previsualizaciones (p. ej. confirmar el resultado del escáner).
+   */
+  getListItemById(id: number | string): Observable<PokemonListItem> {
+    return this.fetchPokemonRaw(id).pipe(map(raw => this.toListItem(raw)));
+  }
+
   // -------- Internal: candidate id lists for paginated listing --------
 
   private getCandidateIds(generation?: number, type?: string): Observable<number[]> {

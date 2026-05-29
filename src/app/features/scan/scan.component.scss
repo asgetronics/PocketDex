@@ -1,91 +1,188 @@
+// ----- Carcasa de la Pokédex -----
 .scan-container {
   max-width: 720px;
-  margin: 0 auto;
-  padding: 2rem 1rem 3rem;
+  margin: 2rem auto 3rem;
+  padding: 1.25rem 1.25rem 1.75rem;
+  position: relative;
+  background: linear-gradient(160deg, #ee1c25 0%, #d6232b 55%, #b71c22 100%);
+  border-radius: 22px;
+  border: 3px solid #7a1418;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.3),
+    inset 0 2px 0 rgba(255, 255, 255, 0.25),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.25);
 }
 
+// ----- Luces: lente azul + LEDs -----
+.pokedex-lights {
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  height: 70px;
+  padding-left: 0.25rem;
+
+  .lens {
+    width: 52px;
+    height: 52px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 32% 30%, #bfe3ff 0%, #4aa3ff 35%, #1f6fd6 70%, #0d3f86 100%);
+    border: 4px solid #f5f5f5;
+    box-shadow:
+      0 0 0 2px #7a1418,
+      0 4px 8px rgba(0, 0, 0, 0.35),
+      inset 0 -3px 6px rgba(0, 0, 0, 0.3);
+    position: relative;
+
+    // Brillo especular
+    &::after {
+      content: '';
+      position: absolute;
+      top: 9px;
+      left: 12px;
+      width: 14px;
+      height: 9px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.75);
+      transform: rotate(-20deg);
+    }
+  }
+
+  .led {
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    border: 2px solid rgba(255, 255, 255, 0.85);
+    box-shadow: inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+  }
+
+  .led--red {
+    background: radial-gradient(circle at 35% 30%, #ff9a9a, #e53935);
+    box-shadow: 0 0 6px rgba(229, 57, 53, 0.8), inset 0 -2px 3px rgba(0, 0, 0, 0.35);
+  }
+  .led--yellow {
+    background: radial-gradient(circle at 35% 30%, #fff3a8, #fdd835);
+    box-shadow: 0 0 6px rgba(253, 216, 53, 0.8), inset 0 -2px 3px rgba(0, 0, 0, 0.3);
+  }
+  .led--green {
+    background: radial-gradient(circle at 35% 30%, #b9f6ca, #43a047);
+    box-shadow: 0 0 6px rgba(67, 160, 71, 0.8), inset 0 -2px 3px rgba(0, 0, 0, 0.3);
+  }
+}
+
+// ----- Cabecera (texto sobre la carcasa roja) -----
 .scan-header {
-  margin-bottom: 1.5rem;
+  margin: 0.5rem 0 1.25rem;
 
   .back-link {
     display: inline-block;
-    color: #3b4cca;
+    color: #fff;
     text-decoration: none;
-    font-weight: 600;
-    margin-bottom: 1rem;
+    font-weight: 700;
+    margin-bottom: 0.75rem;
+    opacity: 0.92;
 
-    &:hover { text-decoration: underline; }
+    &:hover { text-decoration: underline; opacity: 1; }
   }
 
   h1 {
     margin: 0;
     font-size: 2rem;
-    color: #3b4cca;
+    color: #fff;
+    text-shadow: 0 2px 3px rgba(0, 0, 0, 0.35);
   }
 
   p {
     margin: 0.25rem 0 0;
-    color: #555;
+    color: rgba(255, 255, 255, 0.9);
   }
 }
 
+// ----- Pantalla: bisel oscuro que contiene la zona interactiva -----
+.pokedex-screen {
+  background: #2b2b2b;
+  border-radius: 14px;
+  padding: 1rem;
+  border: 2px solid #1a1a1a;
+  box-shadow:
+    inset 0 3px 10px rgba(0, 0, 0, 0.6),
+    0 2px 0 rgba(255, 255, 255, 0.12);
+
+  // Tornillos decorativos en las esquinas del bisel
+  position: relative;
+  &::before,
+  &::after {
+    content: '';
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 30%, #888, #444);
+    bottom: 6px;
+  }
+  &::before { left: 8px; }
+  &::after { right: 8px; }
+}
+
+// ----- Pestañas (Subir / Cámara) -----
 .tabs {
   display: flex;
   gap: 0.5rem;
-  border-bottom: 2px solid #eef0f3;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
 
   .tab-button {
-    background: transparent;
-    border: 0;
-    padding: 0.75rem 1.25rem;
-    font-size: 1rem;
-    font-weight: 600;
-    color: #777;
+    flex: 1;
+    background: #3a3a3a;
+    border: 1px solid #555;
+    border-radius: 999px;
+    padding: 0.6rem 1rem;
+    font-size: 0.95rem;
+    font-weight: 700;
+    color: #cfd2d6;
     cursor: pointer;
-    border-bottom: 3px solid transparent;
-    transform: translateY(2px);
-    transition: color 0.15s, border-color 0.15s;
+    transition: background-color 0.15s, color 0.15s, box-shadow 0.15s;
 
-    &:hover { color: #3b4cca; }
+    &:hover { color: #fff; background: #454545; }
 
     &.active {
-      color: #3b4cca;
-      border-bottom-color: #3b4cca;
+      color: #1a1a1a;
+      background: #7ad17a;
+      border-color: #57b657;
+      box-shadow: 0 0 8px rgba(122, 209, 122, 0.7);
     }
 
     &:focus-visible {
-      outline: 2px solid #3b4cca;
-      outline-offset: 4px;
+      outline: 2px solid #7ad17a;
+      outline-offset: 3px;
     }
   }
 }
 
-.tab-panels { margin-bottom: 1.5rem; }
+.tab-panels { margin-bottom: 0; }
 
+// ----- Zona "display": fondo claro dentro de la pantalla -----
 .dropzone {
-  border: 2px dashed #c4c8d2;
-  border-radius: 12px;
+  border: 2px dashed #9aa0aa;
+  border-radius: 10px;
   padding: 2.5rem 1rem;
   text-align: center;
-  background-color: #fafbfd;
+  background-color: #f3f6f4;
   cursor: pointer;
   transition: border-color 0.15s, background-color 0.15s;
 
   &:hover,
   &.drag-over {
-    border-color: #3b4cca;
-    background-color: #eef0fb;
+    border-color: #2a75bb;
+    background-color: #e7f0fb;
   }
 
   &:focus-visible {
-    outline: 2px solid #3b4cca;
+    outline: 2px solid #2a75bb;
     outline-offset: 2px;
   }
 
   .dropzone-icon { font-size: 2.5rem; margin: 0; }
-  .dropzone-text { margin: 0.75rem 0 0.25rem; font-weight: 600; color: #333; }
-  .dropzone-hint { margin: 0; color: #777; font-size: 0.85rem; }
+  .dropzone-text { margin: 0.75rem 0 0.25rem; font-weight: 600; color: #2b2b2b; }
+  .dropzone-hint { margin: 0; color: #666; font-size: 0.85rem; }
 }
 
 .camera-panel {
@@ -97,17 +194,19 @@
   .camera-preview {
     width: 100%;
     max-width: 480px;
-    border-radius: 12px;
+    border-radius: 10px;
     background-color: #000;
     aspect-ratio: 4 / 3;
     object-fit: cover;
+    border: 2px solid #111;
   }
 
-  .camera-status { color: #777; margin: 0; }
+  .camera-status { color: #cfd2d6; margin: 0; }
 
   .camera-error {
-    color: #b91c1c;
-    background-color: #fee2e2;
+    color: #fecaca;
+    background-color: rgba(185, 28, 28, 0.25);
+    border: 1px solid #b91c1c;
     border-radius: 8px;
     padding: 1rem;
     margin: 0;
@@ -117,22 +216,23 @@
   .capture-button { margin-top: 0.5rem; }
 }
 
+// ----- Vista previa de la imagen -----
 .preview-section {
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: 1rem;
   padding: 1.25rem;
-  background-color: #ffffff;
-  border: 1px solid #eef0f3;
-  border-radius: 12px;
-  margin-bottom: 1.5rem;
+  background-color: #f3f6f4;
+  border: 1px solid #d6dbe0;
+  border-radius: 10px;
+  margin-top: 1rem;
 
   .preview-image {
     max-width: 100%;
     max-height: 320px;
     border-radius: 8px;
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
   }
 
   .preview-actions {
@@ -144,11 +244,12 @@
 }
 
 .error-message {
-  background-color: #fee2e2;
-  color: #b91c1c;
+  background-color: rgba(185, 28, 28, 0.25);
+  color: #fecaca;
+  border: 1px solid #b91c1c;
   border-radius: 8px;
   padding: 0.85rem 1rem;
-  margin: 0 0 1.5rem;
+  margin: 1rem 0 0;
   font-weight: 500;
 }
 
@@ -156,14 +257,16 @@
   display: flex;
   flex-direction: column;
   gap: 0.5rem;
-  margin-bottom: 1.5rem;
+  margin-top: 1rem;
 }
 
+// ----- Tarjeta de resultado (lectura de la Pokédex) -----
 .result-card {
-  background-color: #ffffff;
-  border: 1px solid #eef0f3;
-  border-radius: 12px;
+  background-color: #f3f6f4;
+  border: 1px solid #d6dbe0;
+  border-radius: 10px;
   padding: 1.5rem;
+  margin-top: 1rem;
 
   .result-header {
     display: flex;
@@ -173,16 +276,38 @@
     gap: 0.75rem;
     margin-bottom: 1rem;
 
-    h2 { margin: 0; color: #3b4cca; font-size: 1.5rem; }
+    h2 { margin: 0; color: #b71c22; font-size: 1.5rem; }
   }
 
   .confidence-badge {
-    background-color: #3b4cca;
+    background-color: #2a75bb;
     color: white;
     border-radius: 999px;
     padding: 0.3rem 0.85rem;
     font-size: 0.85rem;
     font-weight: 600;
+  }
+
+  .result-artwork {
+    display: flex;
+    justify-content: center;
+    margin-bottom: 1rem;
+
+    img {
+      width: 200px;
+      max-width: 60%;
+      height: auto;
+      filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.25));
+      animation: artwork-pop 0.3s ease;
+    }
+  }
+
+  .result-types {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    justify-content: center;
+    margin-bottom: 1rem;
   }
 
   .result-actions { margin-bottom: 1rem; }
@@ -194,7 +319,7 @@
   }
 
   .alternatives {
-    border-top: 1px solid #eef0f3;
+    border-top: 1px solid #d6dbe0;
     padding-top: 1rem;
 
     h3 { margin: 0 0 0.5rem; font-size: 1rem; color: #555; }
@@ -212,25 +337,27 @@
       display: flex;
       justify-content: space-between;
       padding: 0.4rem 0.75rem;
-      background-color: #f8f9fa;
+      background-color: #ffffff;
+      border: 1px solid #e4e8ec;
       border-radius: 6px;
     }
 
-    .alt-link { color: #3b4cca; text-decoration: none; font-weight: 600; }
+    .alt-link { color: #2a75bb; text-decoration: none; font-weight: 600; }
     .alt-link:hover { text-decoration: underline; }
     .alt-confidence { color: #777; font-size: 0.9rem; }
   }
 }
 
+// ----- Botones -----
 .primary-button,
 .secondary-button {
   border: 0;
-  border-radius: 8px;
-  padding: 0.75rem 1.25rem;
-  font-weight: 600;
+  border-radius: 999px;
+  padding: 0.7rem 1.4rem;
+  font-weight: 700;
   font-size: 0.95rem;
   cursor: pointer;
-  transition: background-color 0.15s, transform 0.15s;
+  transition: background-color 0.15s, transform 0.15s, box-shadow 0.15s;
 
   &:disabled { opacity: 0.5; cursor: not-allowed; }
 
@@ -241,20 +368,35 @@
 }
 
 .primary-button {
-  background-color: #3b4cca;
+  background-color: #2a75bb;
   color: white;
+  box-shadow: 0 3px 0 #1f5a90;
 
   &:hover:not(:disabled) {
-    background-color: #2f3ea3;
+    background-color: #2f80cc;
     transform: translateY(-1px);
+  }
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #1f5a90;
   }
 }
 
 .secondary-button {
-  background-color: #6c757d;
+  background-color: #5a5f66;
   color: white;
+  box-shadow: 0 3px 0 #3f4348;
 
   &:hover:not(:disabled) {
-    background-color: #5a6268;
+    background-color: #6a6f76;
   }
+  &:active:not(:disabled) {
+    transform: translateY(1px);
+    box-shadow: 0 1px 0 #3f4348;
+  }
+}
+
+@keyframes artwork-pop {
+  from { opacity: 0; transform: scale(0.85); }
+  to { opacity: 1; transform: scale(1); }
 }

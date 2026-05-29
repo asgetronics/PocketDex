@@ -4,7 +4,10 @@ import { Router, RouterLink } from '@angular/router';
 import { Skeleton } from 'primeng/skeleton';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { RecognitionService } from '../../core/services/recognition.service';
-import { RecognitionResponse } from '../../core/models';
+import { PokemonService } from '../../core/services/pokemon.service';
+import { officialArtworkUrl } from '../../core/services/poke-api.helpers';
+import { RecognitionResponse, PokemonType } from '../../core/models';
+import { TypeBadgeComponent } from '../../shared/components/type-badge/type-badge.component';
 
 type ScanTab = 'upload' | 'camera';
 
@@ -13,7 +16,7 @@ const MAX_FILE_BYTES = 5 * 1024 * 1024;
 
 @Component({
   selector: 'app-scan',
-  imports: [CommonModule, RouterLink, Skeleton, TranslatePipe],
+  imports: [CommonModule, RouterLink, Skeleton, TranslatePipe, TypeBadgeComponent],
   templateUrl: './scan.component.html',
   styleUrl: './scan.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
@@ -23,6 +26,7 @@ export class ScanComponent implements OnDestroy {
   @ViewChild('fileInput') private fileInput?: ElementRef<HTMLInputElement>;
 
   private recognitionService = inject(RecognitionService);
+  private pokemonService = inject(PokemonService);
   private router = inject(Router);
   private translate = inject(TranslateService);
 
@@ -33,6 +37,7 @@ export class ScanComponent implements OnDestroy {
   protected readonly isDragOver = signal<boolean>(false);
   protected readonly isRecognizing = signal<boolean>(false);
   protected readonly result = signal<RecognitionResponse | null>(null);
+  protected readonly identifiedTypes = signal<PokemonType[]>([]);
   protected readonly errorMessage = signal<string | null>(null);
   protected readonly cameraReady = signal<boolean>(false);
   protected readonly cameraError = signal<string | null>(null);
@@ -44,6 +49,12 @@ export class ScanComponent implements OnDestroy {
   protected readonly confidencePercent = computed(() => {
     const r = this.result();
     return r ? Math.round(r.confidence * 100) : 0;
+  });
+
+  /** Artwork oficial del Pokémon identificado, para confirmación visual antes de abrir la ficha. */
+  protected readonly artworkUrl = computed(() => {
+    const r = this.result();
+    return r?.pokemonId ? officialArtworkUrl(r.pokemonId) : null;
   });
 
   private cameraStream: MediaStream | null = null;
@@ -176,10 +187,12 @@ export class ScanComponent implements OnDestroy {
     this.isRecognizing.set(true);
     this.errorMessage.set(null);
     this.result.set(null);
+    this.identifiedTypes.set([]);
     this.recognitionService.recognize(blob, this.pendingFilename()).subscribe({
       next: data => {
         this.result.set(data);
         this.isRecognizing.set(false);
+        this.loadIdentifiedTypes(data);
       },
       error: err => {
         console.error('Recognition error:', err);
@@ -197,7 +210,22 @@ export class ScanComponent implements OnDestroy {
     this.pendingBlob.set(null);
     this.pendingFilename.set('capture.png');
     this.result.set(null);
+    this.identifiedTypes.set([]);
     this.errorMessage.set(null);
+  }
+
+  /** Carga los tipos del Pokémon identificado (1 petición cacheada) para confirmación visual. */
+  private loadIdentifiedTypes(data: RecognitionResponse): void {
+    if (!data.pokemonId) return;
+    this.pokemonService.getListItemById(data.pokemonId).subscribe({
+      next: item => {
+        // Solo aplicamos si el resultado mostrado sigue siendo el mismo.
+        if (this.result()?.pokemonId === data.pokemonId) {
+          this.identifiedTypes.set(item.types);
+        }
+      },
+      error: () => this.identifiedTypes.set([])
+    });
   }
 
   protected goToPokemon(): void {
