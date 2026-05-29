@@ -1,0 +1,189 @@
+<section class="container py-4 settings-page">
+  <header class="d-flex align-items-center mb-4">
+    <a routerLink="/home" class="btn btn-link text-decoration-none ps-0">← Volver</a>
+    <h1 class="ms-2 mb-0">Configuración</h1>
+  </header>
+
+  <p class="text-muted">
+    Estos ajustes <strong>sobreescriben</strong> los valores definidos en
+    <code>environment.ts</code> y <code>secrets.ts</code>. Se guardan en
+    <code>localStorage</code> (persisten entre sesiones del navegador). Deja un campo en
+    blanco para usar el valor por defecto.
+  </p>
+
+  @if (toastMessage()) {
+    <div class="alert alert-success py-2 px-3" role="status">{{ toastMessage() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="save()" novalidate>
+
+    <fieldset class="card mb-4">
+      <div class="card-body">
+        <legend class="h5 mb-3">PokéAPI</legend>
+
+        <div class="mb-3">
+          <label for="pokeApiBaseUrl" class="form-label">URL base de PokéAPI</label>
+          <input
+            id="pokeApiBaseUrl"
+            class="form-control"
+            formControlName="pokeApiBaseUrl"
+            type="url"
+            [placeholder]="defaults.pokeApiBaseUrl"
+            autocomplete="off"
+          />
+          <div class="form-text">
+            Valor por defecto: <code>{{ defaults.pokeApiBaseUrl }}</code>
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="card mb-4" formGroupName="recognition">
+      <div class="card-body">
+        <legend class="h5 mb-3">Reconocimiento (Vision LLM)</legend>
+        <p class="text-muted small mb-3">
+          Endpoint OpenAI-compatible (chat/completions con <code>image_url</code>).
+          Por defecto se usa Pollinations.
+        </p>
+        <div class="alert alert-warning small py-2 px-3 mb-3">
+          <strong>Importante:</strong> Pollinations sólo expone un modelo
+          <em>text-only</em> sin API key. Para reconocimiento por imagen
+          necesitas un modelo de visión (<code>openai-large</code>,
+          <code>claude-hybridspace</code>…) y eso requiere registrarse en
+          <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a>
+          y pegar el token aquí abajo en "API key". Alternativamente apunta a
+          OpenAI/Groq/OpenRouter con su propia URL, modelo y key.
+        </div>
+
+        <div class="mb-3">
+          <label for="recBaseUrl" class="form-label">URL del endpoint</label>
+          <input
+            id="recBaseUrl"
+            class="form-control"
+            formControlName="baseUrl"
+            type="url"
+            [placeholder]="defaults.recognition.baseUrl"
+            autocomplete="off"
+          />
+          <div class="form-text">
+            Por defecto: <code>{{ defaults.recognition.baseUrl }}</code>
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="recModel" class="form-label">Modelo</label>
+          <input
+            id="recModel"
+            class="form-control"
+            formControlName="model"
+            type="text"
+            [placeholder]="defaults.recognition.model"
+            autocomplete="off"
+          />
+          <div class="form-text">
+            Por defecto: <code>{{ defaults.recognition.model }}</code> (visión en Pollinations,
+            requiere token). Otros: <code>openai</code> (alias text-only sin key),
+            <code>claude-hybridspace</code> (visión, token), <code>gpt-4o-mini</code> en OpenAI…
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="recApiKey" class="form-label">API key (Bearer)</label>
+          <div class="input-group">
+            <input
+              id="recApiKey"
+              class="form-control"
+              formControlName="apiKey"
+              [type]="showApiKey() ? 'text' : 'password'"
+              placeholder="(opcional)"
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              class="btn btn-outline-secondary"
+              (click)="toggleApiKeyVisibility()"
+              [attr.aria-label]="showApiKey() ? 'Ocultar API key' : 'Mostrar API key'"
+            >
+              {{ showApiKey() ? 'Ocultar' : 'Mostrar' }}
+            </button>
+          </div>
+          <div class="form-text">
+            Se envía como <code>Authorization: Bearer …</code>. Se almacena en
+            <code>localStorage</code> de tu navegador.
+          </div>
+        </div>
+
+        <div class="mb-3">
+          <label for="recSystemPrompt" class="form-label">System prompt</label>
+          <textarea
+            id="recSystemPrompt"
+            class="form-control"
+            formControlName="systemPrompt"
+            rows="5"
+            [placeholder]="defaults.recognition.systemPrompt"
+          ></textarea>
+          <div class="form-text">
+            Deja en blanco para usar el prompt por defecto, que obliga al modelo a devolver JSON
+            con <code>pokemonName</code>, <code>confidence</code> y <code>alternatives</code>.
+          </div>
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="card mb-4">
+      <div class="card-body">
+        <legend class="h5 mb-3">Modelos 3D</legend>
+
+        <div class="mb-3">
+          <label for="model3dUrlPattern" class="form-label">Patrón de URL (normal)</label>
+          <input
+            id="model3dUrlPattern"
+            class="form-control"
+            formControlName="model3dUrlPattern"
+            type="url"
+            [placeholder]="defaults.model3dUrlPattern"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="mb-3">
+          <label for="model3dShinyUrlPattern" class="form-label">Patrón de URL (variocolor)</label>
+          <input
+            id="model3dShinyUrlPattern"
+            class="form-control"
+            formControlName="model3dShinyUrlPattern"
+            type="url"
+            [placeholder]="defaults.model3dShinyUrlPattern"
+            autocomplete="off"
+          />
+        </div>
+
+        <div class="form-text">
+          Usa <code>&#123;id&#125;</code> como marcador del número Pokédex Nacional.
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="d-flex flex-wrap gap-2 mb-4">
+      <button type="submit" class="btn btn-primary">Guardar</button>
+      <button type="button" class="btn btn-outline-secondary" (click)="resetToDefaults()">
+        Restablecer por defecto
+      </button>
+    </div>
+  </form>
+
+  <hr class="my-4" />
+
+  <section>
+    <h2 class="h5">Caché (sessionStorage)</h2>
+    <p class="text-muted small">
+      La aplicación cachea las respuestas de PokéAPI en <code>sessionStorage</code> para no
+      saturar la API externa. La caché se borra automáticamente al cerrar la pestaña, o puedes
+      vaciarla aquí manualmente.
+    </p>
+    <p>Entradas en caché actualmente: <strong>{{ cacheCount() }}</strong></p>
+    <button type="button" class="btn btn-outline-danger" (click)="clearCache()">
+      Limpiar caché
+    </button>
+  </section>
+</section>

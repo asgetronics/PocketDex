@@ -1,0 +1,25 @@
+<nav class="pagination" aria-label="Paginación">
+  <button 
+    class="pagination-button"
+    [class.disabled]="!canGoPrevious()"
+    [disabled]="!canGoPrevious()"
+    (click)="previousPage()"
+    aria-label="Página anterior"
+    type="button">
+    ← Anterior
+  </button>
+
+  <span class="pagination-info" aria-live="polite">
+    Página {{ currentPage() }} de {{ totalPages() }}
+  </span>
+
+  <button 
+    class="pagination-button"
+    [class.disabled]="!canGoNext()"
+    [disabled]="!canGoNext()"
+    (click)="nextPage()"
+    aria-label="Página siguiente"
+    type="button">
+    Siguiente →
+  </button>
+</nav>

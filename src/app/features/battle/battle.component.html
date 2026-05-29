@@ -1,0 +1,195 @@
+<div class="battle-container">
+  <!-- Header -->
+  <header class="header">
+    <h1 class="title">⚔️ Simulador de Batalla</h1>
+    <p class="subtitle">Selecciona dos Pokémon y descubre quién ganaría en combate</p>
+    <a routerLink="/home" class="home-link">← Volver al Listado</a>
+  </header>
+
+  <!-- Loading inicial -->
+  @if (loadingPokemons()) {
+    <app-loading-spinner />
+  }
+
+  <!-- Error general -->
+  @if (error() && !loadingPokemons()) {
+    <app-error-message 
+      [message]="error()!" 
+      [showRetry]="false" />
+  }
+
+  <!-- Selector de Pokémon -->
+  @if (!loadingPokemons() && !error()) {
+    @if (!battleInProgress()) {
+      <div class="selection-area">
+        <!-- Pokémon 1 -->
+        <div class="pokemon-selector">
+          <h2 class="selector-title">Pokémon 1</h2>
+          <div class="search-container">
+            <input 
+              type="text"
+              class="search-input"
+              placeholder="Buscar por nombre o número..."
+              [(ngModel)]="searchTerm1"
+              (focus)="showDropdown1.set(true)"
+              (blur)="onBlurDropdown1()"
+              aria-label="Buscar Pokémon 1" />
+
+            @if (showDropdown1() && searchTerm1()) {
+              <div class="dropdown">
+                @for (pokemon of getFilteredPokemons(searchTerm1()); track pokemon.id) {
+                  <button 
+                    class="dropdown-item"
+                    (click)="selectPokemon1(pokemon)"
+                    type="button">
+                    <img [src]="pokemon.spriteUrl" [alt]="pokemon.name" class="dropdown-image" />
+                    <span class="dropdown-name">{{ pokemon.name }} (#{{ pokemon.number }})</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          @if (getSelectedPokemon1(); as p1) {
+            <div class="selected-pokemon">
+              <img [src]="p1.spriteUrl" [alt]="p1.name" class="pokemon-image" />
+              <h3 class="pokemon-name">{{ p1.name }}</h3>
+              <div class="pokemon-types">
+                @for (type of p1.types; track type.id) {
+                  <app-type-badge [type]="type" />
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <div class="vs-divider">VS</div>
+
+        <!-- Pokémon 2 -->
+        <div class="pokemon-selector">
+          <h2 class="selector-title">Pokémon 2</h2>
+          <div class="search-container">
+            <input 
+              type="text"
+              class="search-input"
+              placeholder="Buscar por nombre o número..."
+              [(ngModel)]="searchTerm2"
+              (focus)="showDropdown2.set(true)"
+              (blur)="onBlurDropdown2()"
+              aria-label="Buscar Pokémon 2" />
+
+            @if (showDropdown2() && searchTerm2()) {
+              <div class="dropdown">
+                @for (pokemon of getFilteredPokemons(searchTerm2()); track pokemon.id) {
+                  <button 
+                    class="dropdown-item"
+                    (click)="selectPokemon2(pokemon)"
+                    type="button">
+                    <img [src]="pokemon.spriteUrl" [alt]="pokemon.name" class="dropdown-image" />
+                    <span class="dropdown-name">{{ pokemon.name }} (#{{ pokemon.number }})</span>
+                  </button>
+                }
+              </div>
+            }
+          </div>
+
+          @if (getSelectedPokemon2(); as p2) {
+            <div class="selected-pokemon">
+              <img [src]="p2.spriteUrl" [alt]="p2.name" class="pokemon-image" />
+              <h3 class="pokemon-name">{{ p2.name }}</h3>
+              <div class="pokemon-types">
+                @for (type of p2.types; track type.id) {
+                  <app-type-badge [type]="type" />
+                }
+              </div>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Botón iniciar batalla -->
+      <div class="battle-actions">
+        <button 
+          class="battle-button"
+          [disabled]="!canStartBattle()"
+          (click)="startBattle()"
+          type="button">
+          Iniciar Batalla ⚔️
+        </button>
+      </div>
+    }
+
+    <!-- Loading de batalla -->
+    @if (loading()) {
+      <div class="battle-loading">
+        <app-loading-spinner />
+        <p class="loading-text">¡La batalla está en curso!</p>
+      </div>
+    }
+
+    <!-- Resultado de batalla -->
+    @if (battleResult() && !loading()) {
+      <div class="battle-result">
+        <h2 class="result-title">{{ getWinnerText() }}</h2>
+
+        <div class="result-grid">
+          <!-- Pokémon 1 -->
+          <div class="result-pokemon" [class.winner]="battleResult()!.winner === 1">
+            <img 
+              [src]="battleResult()!.pokemon1.spriteUrl" 
+              [alt]="battleResult()!.pokemon1.name"
+              class="result-image" />
+            <h3 class="result-name">{{ battleResult()!.pokemon1.name }}</h3>
+            <div class="result-score">
+              <span class="score-label">Puntuación:</span>
+              <span class="score-value">{{ battleResult()!.pokemon1Score.toFixed(1) }}</span>
+            </div>
+            <div class="result-stats">
+              <p>Stats Totales: {{ battleResult()!.pokemon1TotalStats }}</p>
+              <p>Ventaja de Tipo: {{ battleResult()!.pokemon1TypeAdvantage.toFixed(2) }}x</p>
+            </div>
+          </div>
+
+          <!-- Pokémon 2 -->
+          <div class="result-pokemon" [class.winner]="battleResult()!.winner === 2">
+            <img 
+              [src]="battleResult()!.pokemon2.spriteUrl" 
+              [alt]="battleResult()!.pokemon2.name"
+              class="result-image" />
+            <h3 class="result-name">{{ battleResult()!.pokemon2.name }}</h3>
+            <div class="result-score">
+              <span class="score-label">Puntuación:</span>
+              <span class="score-value">{{ battleResult()!.pokemon2Score.toFixed(1) }}</span>
+            </div>
+            <div class="result-stats">
+              <p>Stats Totales: {{ battleResult()!.pokemon2TotalStats }}</p>
+              <p>Ventaja de Tipo: {{ battleResult()!.pokemon2TypeAdvantage.toFixed(2) }}x</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Explicación -->
+        <div class="explanation">
+          <h3 class="explanation-title">Análisis del Combate</h3>
+          <p class="explanation-text">{{ battleResult()!.explanation }}</p>
+        </div>
+
+        <!-- Acciones -->
+        <div class="result-actions">
+          <button 
+            class="action-button secondary"
+            (click)="resetBattle()"
+            type="button">
+            Reiniciar Batalla
+          </button>
+          <button 
+            class="action-button primary"
+            (click)="changePokemon()"
+            type="button">
+            Cambiar Pokémon
+          </button>
+        </div>
+      </div>
+    }
+  }
+</div>

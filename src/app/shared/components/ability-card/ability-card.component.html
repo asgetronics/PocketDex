@@ -1,0 +1,11 @@
+<article class="ability-card" [class.ability-card--hidden]="ability().isHidden">
+  <header class="ability-card__head">
+    <span class="ability-card__name">{{ ability().name }}</span>
+    @if (ability().isHidden) {
+      <span class="ability-card__badge" title="Habilidad oculta">Oculta</span>
+    }
+  </header>
+  @if (ability().description) {
+    <p class="ability-card__description">{{ ability().description }}</p>
+  }
+</article>

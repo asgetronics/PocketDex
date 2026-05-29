@@ -1,0 +1,39 @@
+<div class="evolution-row">
+  @for (step of flatSteps(); track step.node.pokemonId; let i = $index) {
+    @if (i > 0) {
+      <div class="evolution-arrow">
+        @if (step.method) {
+          <span class="evolution-method">{{ step.method }}</span>
+        }
+        <span>→</span>
+      </div>
+    }
+
+    <a
+      class="evolution-item"
+      [routerLink]="['/pokemon', step.node.pokemonId]"
+      [attr.aria-label]="'Ver detalles de ' + step.node.name">
+      <img
+        [src]="step.node.spriteUrl"
+        [alt]="step.node.name"
+        class="evolution-image" />
+      <span class="evolution-name">{{ step.node.name }}</span>
+    </a>
+  }
+
+  @if (branches().length > 0) {
+    <div class="evolution-branches">
+      @for (branch of branches(); track branch.pokemonId) {
+        <div class="branch-row">
+          <div class="evolution-arrow">
+            @if (branch.evolutionMethod) {
+              <span class="evolution-method">{{ branch.evolutionMethod }}</span>
+            }
+            <span>→</span>
+          </div>
+          <app-evolution-chain [chain]="branch" />
+        </div>
+      }
+    </div>
+  }
+</div>

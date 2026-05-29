@@ -1,0 +1,73 @@
+:host { display: block; }
+
+::ng-deep .moves-table {
+  .p-datatable-table {
+    border-collapse: separate;
+    border-spacing: 0;
+  }
+
+  .p-datatable-thead > tr > th {
+    background-color: #f1f3f7;
+    color: #444;
+    font-weight: 700;
+    font-size: 0.85rem;
+    text-transform: uppercase;
+    letter-spacing: 0.04em;
+    padding: 0.6rem 0.75rem;
+    border-bottom: 2px solid #d0d4dc;
+  }
+
+  .p-datatable-tbody > tr > td {
+    padding: 0.55rem 0.75rem;
+    border-bottom: 1px solid #eef0f3;
+    vertical-align: middle;
+  }
+
+  .p-datatable-tbody > tr:hover > td {
+    background-color: #f8f9fb;
+  }
+}
+
+.moves-table {
+  &__level {
+    font-weight: 700;
+    color: #3b4cca;
+    text-align: center;
+  }
+
+  &__name {
+    text-transform: capitalize;
+    font-weight: 600;
+    color: #333;
+  }
+
+  &__empty {
+    text-align: center;
+    color: #777;
+    font-style: italic;
+    padding: 1.5rem;
+  }
+}
+
+.damage-class {
+  display: inline-block;
+  padding: 0.15rem 0.55rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 700;
+
+  &--physical {
+    background-color: #fde8d4;
+    color: #9a4a16;
+  }
+
+  &--special {
+    background-color: #d6e4ff;
+    color: #1d3a87;
+  }
+
+  &--status {
+    background-color: #e2e8f0;
+    color: #4a5568;
+  }
+}

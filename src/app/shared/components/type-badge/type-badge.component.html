@@ -1,0 +1,7 @@
+<span
+  class="type-badge"
+  [class.selected]="selected()"
+  [style.background-color]="type().color"
+  [attr.aria-label]="'Tipo: ' + type().name">
+  {{ type().name }}
+</span>

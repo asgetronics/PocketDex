@@ -1,0 +1,135 @@
+<div class="detail-container">
+  <!-- Botón Volver -->
+  <button class="back-button" (click)="goBack()" type="button" aria-label="Volver al listado">
+    ← Volver
+  </button>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <app-loading-spinner />
+  }
+
+  <!-- Error -->
+  @if (error() && !loading()) {
+    <app-error-message 
+      [message]="error()!" 
+      (retry)="retry()" />
+  }
+
+  <!-- Detalle del Pokémon -->
+  @if (pokemon() && !loading() && !error()) {
+    <div class="pokemon-detail">
+      <!-- Nombre y número -->
+      <div class="pokemon-title">
+        <span class="pokemon-number">#{{ pokemon()!.number.toString().padStart(3, '0') }}</span>
+        <h1 class="pokemon-name">{{ pokemon()!.name }}</h1>
+        <div class="pokemon-types">
+          @for (type of pokemon()!.types; track type.id) {
+            <app-type-badge [type]="type" />
+          }
+        </div>
+        @if (pokemon()!.description) {
+          <p class="pokemon-description">{{ pokemon()!.description }}</p>
+        }
+      </div>
+
+      <!-- Contenido principal: imagen + datos lado a lado -->
+      <div class="pokemon-body">
+        <!-- Columna izquierda: galería de sprites -->
+        <div class="pokemon-image-container">
+          <app-sprite-gallery
+            [pokemonId]="pokemon()!.id"
+            [variants]="pokemon()!.spriteVariants"
+            [fallbackSprite]="pokemon()!.spriteUrl"
+            [fallbackShiny]="pokemon()!.shinySprite ?? ''"
+            [alt]="pokemon()!.name" />
+        </div>
+
+        <!-- Columna derecha: stats + info -->
+        <div class="pokemon-data">
+          <!-- Stats -->
+          <div class="stats-section">
+            <h2 class="section-title">Estadísticas</h2>
+            @if (radarData()) {
+              <div class="radar-chart-container">
+                <p-chart
+                  type="radar"
+                  [data]="radarData()!"
+                  [options]="radarOptions" />
+              </div>
+            }
+            <div class="stat-total">
+              <span class="stat-label">Total</span>
+              <span class="stat-value">{{ pokemon()!.stats.total }}</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Información adicional -->
+      <div class="info-section">
+        <h2 class="section-title">Información</h2>
+        <div class="info-grid">
+          <div class="info-item">
+            <span class="info-label">Altura</span>
+            <span class="info-value">{{ pokemon()!.height / 10 }} m</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Peso</span>
+            <span class="info-value">{{ pokemon()!.weight / 10 }} kg</span>
+          </div>
+          <div class="info-item">
+            <span class="info-label">Generación</span>
+            <span class="info-value">{{ generationLabel() }}</span>
+          </div>
+        </div>
+
+        <h3 class="subsection-title">Habilidades</h3>
+        <div class="abilities-grid">
+          @for (ability of pokemon()!.abilityDetails ?? []; track ability.slot) {
+            <app-ability-card [ability]="ability" />
+          } @empty {
+            <span class="info-value">{{ pokemon()!.abilities.join(', ') }}</span>
+          }
+        </div>
+
+        <!-- Oculto temporalmente — datos de especie (género/captura/EXP). Cambiar @if(false) por @if(true) para reactivar. -->
+        @if (false) {
+          <h3 class="subsection-title">Datos de especie</h3>
+          <app-species-info
+            [gender]="pokemon()!.gender"
+            [catchRate]="pokemon()!.catchRate"
+            [baseExperience]="pokemon()!.baseExperience" />
+        }
+      </div>
+
+      <!-- Eficacia contra tipos -->
+      <app-type-effectiveness-panel [defendingTypes]="pokemon()!.types" />
+
+      <!-- Oculto temporalmente — tabla completa de movimientos por nivel. Cambiar @if(false) por @if(true) para reactivar. -->
+      @if (false) {
+        @if ((pokemon()!.moves ?? []).length > 0) {
+          <div class="moves-section">
+            <h2 class="section-title">Movimientos por nivel</h2>
+            <app-moves-table [moves]="pokemon()!.moves!" />
+          </div>
+        }
+      }
+
+      <!-- Cadena evolutiva -->
+      <div class="evolution-section">
+        <h2 class="section-title">Cadena Evolutiva</h2>
+        @if (loadingEvolutions()) {
+          <p class="loading-text">Cargando evoluciones...</p>
+        } @else if (evolutionChain()) {
+          <div class="evolution-chain">
+            <app-evolution-chain [chain]="evolutionChain()!" />
+          </div>
+        } @else {
+          <p class="no-evolution">Este Pokémon no tiene evoluciones registradas.</p>
+        }
+      </div>
+    </div>
+  }
+</div>

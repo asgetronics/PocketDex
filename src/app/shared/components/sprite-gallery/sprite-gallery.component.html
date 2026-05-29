@@ -1,0 +1,45 @@
+<div class="sprite-gallery">
+  <div class="image-stage" [class.image-stage--3d]="use3dViewer()">
+    @if (use3dViewer()) {
+      <app-sprite-3d-viewer
+        [modelUrl]="model3dUrl()!"
+        [alt]="alt()"
+        (loadError)="onModel3dError()" />
+    } @else {
+      <img
+        class="sprite-image"
+        [class.sprite-image--pixelated]="activeVariant() === 'pixelGen5'"
+        [src]="currentImage()"
+        [alt]="alt()"
+        loading="lazy" />
+    }
+    @if (canToggleShiny()) {
+      <button
+        type="button"
+        class="shiny-toggle"
+        [class.active]="showShiny()"
+        [attr.aria-pressed]="showShiny()"
+        (click)="toggleShiny()"
+        title="Alternar versión shiny">
+        ✨
+      </button>
+    }
+  </div>
+
+  @if (hasGallery()) {
+    <div class="variant-tabs" role="tablist" aria-label="Variantes del sprite">
+      @for (opt of availableVariants(); track opt.key) {
+        <button
+          type="button"
+          role="tab"
+          class="variant-tab"
+          [class.active]="activeVariant() === opt.key"
+          [attr.aria-selected]="activeVariant() === opt.key"
+          [attr.title]="opt.hint"
+          (click)="setVariant(opt.key)">
+          {{ opt.label }}
+        </button>
+      }
+    </div>
+  }
+</div>

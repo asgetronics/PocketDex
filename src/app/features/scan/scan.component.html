@@ -1,0 +1,143 @@
+<div class="scan-container">
+  <header class="scan-header">
+    <a routerLink="/home" class="back-link" aria-label="Volver al listado">← Volver</a>
+    <h1>Identificar Pokémon</h1>
+    <p>Sube una imagen o usa la cámara y dejaremos que el modelo lo reconozca.</p>
+  </header>
+
+  <div class="tabs" role="tablist">
+    <button
+      type="button"
+      role="tab"
+      class="tab-button"
+      [class.active]="activeTab() === 'upload'"
+      [attr.aria-selected]="activeTab() === 'upload'"
+      (click)="setTab('upload')">
+      📁 Subir imagen
+    </button>
+    <button
+      type="button"
+      role="tab"
+      class="tab-button"
+      [class.active]="activeTab() === 'camera'"
+      [attr.aria-selected]="activeTab() === 'camera'"
+      (click)="setTab('camera')">
+      📷 Cámara
+    </button>
+  </div>
+
+  <div class="tab-panels">
+    @if (activeTab() === 'upload') {
+      <div
+        class="dropzone"
+        role="button"
+        tabindex="0"
+        [class.drag-over]="isDragOver()"
+        (click)="openFileDialog()"
+        (keydown.enter)="openFileDialog()"
+        (keydown.space)="openFileDialog()"
+        (dragover)="onDragOver($event)"
+        (dragleave)="onDragLeave($event)"
+        (drop)="onDrop($event)">
+        <p class="dropzone-icon" aria-hidden="true">📥</p>
+        <p class="dropzone-text">Arrastra una imagen aquí o haz click para seleccionarla</p>
+        <p class="dropzone-hint">JPG, PNG o WEBP · máximo 5 MB</p>
+        <input
+          #fileInput
+          type="file"
+          accept="image/jpeg,image/png,image/webp"
+          (change)="onFileSelected($event)"
+          hidden />
+      </div>
+    } @else {
+      <div class="camera-panel">
+        @if (cameraError()) {
+          <p class="camera-error">{{ cameraError() }}</p>
+        } @else {
+          <video #videoEl class="camera-preview" autoplay playsinline muted></video>
+          <button
+            type="button"
+            class="primary-button capture-button"
+            [disabled]="!cameraReady()"
+            (click)="captureFrame()">
+            📸 Capturar
+          </button>
+          @if (!cameraReady()) {
+            <p class="camera-status">Activando cámara…</p>
+          }
+        }
+      </div>
+    }
+  </div>
+
+  @if (previewUrl()) {
+    <section class="preview-section" aria-label="Vista previa de la imagen seleccionada">
+      <img [src]="previewUrl()!" alt="Vista previa" class="preview-image" />
+      <div class="preview-actions">
+        <button
+          type="button"
+          class="primary-button"
+          [disabled]="!canRecognize()"
+          (click)="recognize()">
+          {{ isRecognizing() ? 'Identificando…' : '🔍 Identificar Pokémon' }}
+        </button>
+        <button type="button" class="secondary-button" (click)="reset()" [disabled]="isRecognizing()">
+          Descartar
+        </button>
+      </div>
+    </section>
+  }
+
+  @if (errorMessage()) {
+    <p class="error-message" role="alert">{{ errorMessage() }}</p>
+  }
+
+  @if (isRecognizing()) {
+    <div class="result-skeleton" aria-hidden="true">
+      <p-skeleton width="100%" height="6rem" />
+      <p-skeleton width="60%" height="1.25rem" />
+      <p-skeleton width="40%" height="1rem" />
+    </div>
+  }
+
+  @if (result(); as r) {
+    <section class="result-card" aria-live="polite">
+      @if (r.parsed && r.pokemonName) {
+        <header class="result-header">
+          <h2>{{ r.pokemonName | titlecase }}</h2>
+          <span class="confidence-badge">Confianza: {{ confidencePercent() }}%</span>
+        </header>
+
+        <div class="result-actions">
+          @if (r.pokemonId) {
+            <button type="button" class="primary-button" (click)="goToPokemon()">
+              Ver ficha completa →
+            </button>
+          } @else {
+            <p class="result-warning">No hemos podido enlazar este Pokémon en la Pokédex local.</p>
+          }
+        </div>
+
+        @if (r.alternatives && r.alternatives.length > 0) {
+          <div class="alternatives">
+            <h3>Otros candidatos</h3>
+            <ul>
+              @for (alt of r.alternatives; track alt.name) {
+                <li>
+                  @if (alt.pokemonId) {
+                    <a [routerLink]="['/pokemon', alt.pokemonId]" class="alt-link">{{ alt.name | titlecase }}</a>
+                  } @else {
+                    <span>{{ alt.name | titlecase }}</span>
+                  }
+                  <span class="alt-confidence">{{ (alt.confidence * 100) | number: '1.0-0' }}%</span>
+                </li>
+              }
+            </ul>
+          </div>
+        }
+      } @else {
+        <p class="result-warning">No se pudo identificar ningún Pokémon en esta imagen. Prueba con otra foto más clara.</p>
+      }
+    </section>
+  }
+</div>

@@ -1,0 +1,24 @@
+<a 
+  class="pokemon-card" 
+  [routerLink]="['/pokemon', pokemon().id]"
+  [attr.aria-label]="'Ver detalles de ' + pokemon().name">
+  
+  <div class="pokemon-number">
+    #{{ pokemon().number.toString().padStart(3, '0') }}
+  </div>
+
+  <div class="pokemon-image">
+    <img 
+      [src]="pokemon().spriteUrl" 
+      [alt]="pokemon().name"
+      loading="lazy" />
+  </div>
+
+  <h3 class="pokemon-name">{{ pokemon().name }}</h3>
+
+  <div class="pokemon-types">
+    @for (type of pokemon().types; track type.id) {
+      <app-type-badge [type]="type" />
+    }
+  </div>
+</a>

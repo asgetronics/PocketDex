@@ -1,0 +1,9 @@
+<div class="error-message" role="alert">
+  <div class="error-icon">⚠️</div>
+  <p class="error-text">{{ message() }}</p>
+  @if (showRetry()) {
+    <button class="retry-button" (click)="onRetry()" type="button">
+      Reintentar
+    </button>
+  }
+</div>

@@ -1,0 +1,39 @@
+<div class="species-info">
+  <!-- Género -->
+  <div class="species-card species-card--gender">
+    <span class="species-card__label">Género</span>
+    @if (gender()?.isGenderless) {
+      <span class="species-card__value">Sin género</span>
+    } @else if (hasGender()) {
+      <div class="gender-bar" role="img" [attr.aria-label]="'Macho ' + gender()!.malePercent + ' por ciento, hembra ' + gender()!.femalePercent + ' por ciento'">
+        <span class="gender-bar__male" [style.flex-basis.%]="gender()!.malePercent">♂ {{ gender()!.malePercent }}%</span>
+        <span class="gender-bar__female" [style.flex-basis.%]="gender()!.femalePercent">♀ {{ gender()!.femalePercent }}%</span>
+      </div>
+    } @else {
+      <span class="species-card__value">—</span>
+    }
+  </div>
+
+  <!-- Ratio de captura -->
+  <div class="species-card">
+    <span class="species-card__label">Captura</span>
+    @if (catchRate() !== undefined) {
+      <span class="species-card__value">{{ catchRate() }} / 255</span>
+      <div class="progress-bar" role="progressbar" [attr.aria-valuenow]="catchRate()" aria-valuemin="0" aria-valuemax="255">
+        <div class="progress-bar__fill" [style.width.%]="catchPercent()"></div>
+      </div>
+    } @else {
+      <span class="species-card__value">—</span>
+    }
+  </div>
+
+  <!-- Experiencia base -->
+  <div class="species-card">
+    <span class="species-card__label">EXP base</span>
+    @if (baseExperience() !== undefined && baseExperience() !== 0) {
+      <span class="species-card__value">{{ baseExperience() }}</span>
+    } @else {
+      <span class="species-card__value">—</span>
+    }
+  </div>
+</div>

@@ -1,0 +1,72 @@
+.evolution-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+  justify-content: center;
+}
+
+.evolution-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 1rem;
+  background-color: #f8f9fa;
+  border-radius: 8px;
+  text-decoration: none;
+  color: inherit;
+  transition: background-color 0.2s, transform 0.2s;
+  min-width: 120px;
+
+  &:hover {
+    background-color: #e9ecef;
+    transform: scale(1.05);
+  }
+
+  &:focus {
+    outline: 2px solid #3b4cca;
+    outline-offset: 2px;
+  }
+
+  .evolution-image {
+    width: 80px;
+    height: 80px;
+    object-fit: contain;
+  }
+
+  .evolution-name {
+    font-weight: 600;
+    color: #333;
+    text-transform: capitalize;
+    text-align: center;
+  }
+}
+
+.evolution-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  font-size: 2rem;
+  color: #3b4cca;
+  font-weight: bold;
+
+  .evolution-method {
+    font-size: 0.8rem;
+    color: #666;
+    font-style: italic;
+    font-weight: normal;
+  }
+}
+
+.evolution-branches {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.branch-row {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}

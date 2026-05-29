@@ -1,0 +1,147 @@
+<div class="home-container">
+  <!-- Header -->
+  <header class="header">
+    <h1 class="title">Pokédex</h1>
+    <p class="subtitle">Explora el mundo Pokémon y descubre sus características</p>
+    <div class="header-actions">
+      <a routerLink="/scan" class="action-link scan-link">📷 Identificar por imagen</a>
+      <a routerLink="/battle" class="action-link battle-link">⚔️ Simulador de Batalla</a>
+    </div>
+  </header>
+
+  <!-- Buscador con autocompletado -->
+  <div class="search-bar">
+    <p-autoComplete
+      [(ngModel)]="searchValue"
+      [suggestions]="searchSuggestions()"
+      [delay]="250"
+      [minLength]="2"
+      [forceSelection]="true"
+      placeholder="Buscar Pokémon por nombre…"
+      styleClass="search-input"
+      panelStyleClass="search-panel"
+      optionLabel="name"
+      [showEmptyMessage]="true"
+      emptyMessage="Sin coincidencias"
+      (completeMethod)="onSearchComplete($event)"
+      (onSelect)="onSearchSelect($event)">
+      <ng-template let-item pTemplate="item">
+        <div class="search-suggestion">
+          <img [src]="item.spriteUrl" [alt]="item.name" class="search-suggestion__sprite" />
+          <div class="search-suggestion__body">
+            <span class="search-suggestion__number">#{{ item.number.toString().padStart(3, '0') }}</span>
+            <span class="search-suggestion__name">{{ item.name }}</span>
+            <div class="search-suggestion__types">
+              @for (type of item.types; track type.id) {
+                <app-type-badge [type]="type" />
+              }
+            </div>
+          </div>
+        </div>
+      </ng-template>
+    </p-autoComplete>
+  </div>
+
+  <!-- Barra de filtros -->
+  <div class="filter-bar">
+    <div class="filter-group">
+      <label for="generation-filter" class="filter-label">Generación:</label>
+      <select
+        id="generation-filter"
+        class="filter-select"
+        [value]="selectedGeneration() || ''"
+        (change)="onGenerationChange($event)">
+        <option value="">Todas</option>
+        @for (gen of generations(); track gen.id) {
+          <option [value]="gen.id">{{ gen.name }} - {{ gen.region }}</option>
+        }
+      </select>
+    </div>
+
+    <button
+      class="clear-button"
+      (click)="clearFilters()"
+      type="button">
+      Limpiar filtros
+    </button>
+  </div>
+
+  <!-- Filtro de tipos por chips -->
+  <div class="type-filter" role="group" aria-label="Filtrar por tipo">
+    <span class="type-filter-label">Tipo:</span>
+    <button
+      type="button"
+      class="type-chip type-chip--all"
+      [class.selected]="!selectedType()"
+      [attr.aria-pressed]="!selectedType()"
+      (click)="selectType(null)">
+      Todos
+    </button>
+    @for (type of types(); track type.id) {
+      <button
+        type="button"
+        class="type-chip"
+        [attr.aria-pressed]="selectedType() === type.nameEn"
+        (click)="selectType(type.nameEn)">
+        <app-type-badge [type]="type" [selected]="selectedType() === type.nameEn" />
+      </button>
+    }
+  </div>
+
+  <!-- Contador de resultados -->
+  @if (!loading() && !error()) {
+    <div class="results-count" aria-live="polite">
+      {{ totalCount() }} Pokémon encontrados
+    </div>
+  }
+
+  <!-- Loading: skeletons en grid -->
+  @if (loading()) {
+    <div class="pokemon-grid" aria-label="Cargando Pokémon">
+      @for (placeholder of skeletonPlaceholders; track $index) {
+        <div class="skeleton-card">
+          <p-skeleton shape="circle" size="6rem" styleClass="skeleton-sprite" />
+          <p-skeleton width="60%" height="1rem" styleClass="skeleton-line" />
+          <div class="skeleton-types">
+            <p-skeleton width="3rem" height="1.25rem" borderRadius="12px" />
+            <p-skeleton width="3rem" height="1.25rem" borderRadius="12px" />
+          </div>
+        </div>
+      }
+    </div>
+  }
+
+  <!-- Error -->
+  @if (error() && !loading()) {
+    <app-error-message
+      [message]="error()!"
+      (retry)="retry()" />
+  }
+
+  <!-- Listado de Pokémon -->
+  @if (!loading() && !error()) {
+    @if (hasResults()) {
+      <div class="pokemon-grid">
+        @for (pokemon of pokemons(); track pokemon.id) {
+          <app-pokemon-card [pokemon]="pokemon" />
+        }
+      </div>
+
+    } @else {
+      <div class="no-results">
+        <p>No se encontraron Pokémon con los filtros seleccionados</p>
+        <button class="clear-button" (click)="clearFilters()" type="button">
+          Limpiar filtros
+        </button>
+      </div>
+    }
+  }
+
+  <!-- Sentinel para IntersectionObserver (siempre en el DOM) -->
+  <div #scrollSentinel class="scroll-sentinel" aria-hidden="true"></div>
+  @if (loadingMore()) {
+    <div class="loading-more" aria-live="polite" aria-label="Cargando más Pokémon">
+      <app-loading-spinner />
+    </div>
+  }
+</div>
