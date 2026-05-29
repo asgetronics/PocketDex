@@ -6,6 +6,8 @@ import { ConfigService } from '../../core/services/config.service';
 import { CacheService } from '../../core/services/cache.service';
 import { AppConfig, AppConfigOverrides } from '../../core/models';
 
+type SettingsTab = 'pokeapi' | 'recognition' | 'model3d' | 'cache';
+
 @Component({
   selector: 'app-settings',
   standalone: true,
@@ -25,6 +27,18 @@ export class SettingsComponent {
   protected readonly showApiKey = signal<boolean>(false);
   protected readonly toastMessage = signal<string | null>(null);
   protected readonly cacheCount = signal<number>(this.cache.size());
+
+  protected readonly activeTab = signal<SettingsTab>('pokeapi');
+  protected readonly tabs: { key: SettingsTab; label: string }[] = [
+    { key: 'pokeapi', label: 'PokéAPI' },
+    { key: 'recognition', label: 'Reconocimiento' },
+    { key: 'model3d', label: 'Modelos 3D' },
+    { key: 'cache', label: 'Caché' }
+  ];
+
+  protected setTab(tab: SettingsTab): void {
+    this.activeTab.set(tab);
+  }
 
   constructor() {
     const overrides = this.config.getOverrides();

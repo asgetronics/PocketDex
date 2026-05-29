@@ -5,7 +5,7 @@ export const environment = {
 
   recognition: {
     baseUrl: 'https://gen.pollinations.ai/v1/chat/completions',
-    model: 'openai-large',
+    model: 'gemma',
     systemPrompt:
       'You are a Pokédex assistant. Identify which Pokémon (gen I to gen IX, IDs 1-1025) is shown in the image.\n' +
       'Respond ONLY with a strict JSON object matching this schema, with no additional text:\n' +
