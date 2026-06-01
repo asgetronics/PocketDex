@@ -11,7 +11,11 @@
           <span class="chat-bubble__role">
             {{ (turn.role === 'user' ? 'professorChat.you' : 'professorChat.professor') | translate }}
           </span>
-          <p class="chat-bubble__text">{{ turn.text }}</p>
+          @if (turn.role === 'assistant') {
+            <div class="chat-bubble__text" [innerHTML]="turn.text | markdown"></div>
+          } @else {
+            <p class="chat-bubble__text">{{ turn.text }}</p>
+          }
         </div>
       }
     </div>

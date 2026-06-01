@@ -8,23 +8,33 @@
   <!-- Selección de objetivos -->
   <section class="targets-panel">
     <label class="field-label">{{ 'counters.targetsLabel' | translate }}</label>
-    <p-autoComplete
-      [(ngModel)]="searchValue"
-      [suggestions]="searchSuggestions()"
-      [delay]="250"
-      [minLength]="2"
-      [forceSelection]="true"
-      [placeholder]="'counters.searchPlaceholder' | translate"
-      optionLabel="name"
-      (completeMethod)="onSearchComplete($event)"
-      (onSelect)="onSearchSelect($event)">
-      <ng-template let-item pTemplate="item">
-        <div class="search-suggestion">
-          <img [src]="item.spriteUrl" [alt]="item.name" class="search-suggestion__sprite" />
-          <span class="search-suggestion__name">#{{ item.number.toString().padStart(3, '0') }} {{ item.name }}</span>
+    <div class="search-container">
+      <input
+        type="text"
+        class="search-input"
+        [placeholder]="'counters.searchPlaceholder' | translate"
+        [ngModel]="searchTerm"
+        (ngModelChange)="onSearchInput($event)"
+        (focus)="showDropdown.set(true)"
+        (blur)="hideDropdownSoon()"
+        autocomplete="off" />
+
+      @if (showDropdown() && searchTerm.trim().length >= 2 && searchSuggestions().length > 0) {
+        <div class="dropdown">
+          @for (item of searchSuggestions(); track item.id) {
+            <button class="dropdown-item" type="button" (click)="selectTarget(item)">
+              <img [src]="item.spriteUrl" [alt]="item.name" class="dropdown-image" />
+              <span class="dropdown-name">{{ item.name }} (#{{ item.number }})</span>
+              <span class="dropdown-types">
+                @for (type of item.types; track type.id) {
+                  <app-type-badge [type]="type" />
+                }
+              </span>
+            </button>
+          }
         </div>
-      </ng-template>
-    </p-autoComplete>
+      }
+    </div>
 
     @if (targets().length > 0) {
       <ul class="target-chips">
@@ -59,6 +69,14 @@
 
   @if (error()) {
     <p class="error-message" role="alert">{{ error() }}</p>
+  }
+
+  <!-- Cálculo del ranking en curso -->
+  @if (computing()) {
+    <div class="loading-row" aria-live="polite">
+      <span class="mini-spinner" aria-hidden="true"></span>
+      <span>{{ 'counters.computing' | translate }}</span>
+    </div>
   }
 
   <!-- Ranking determinista -->
@@ -96,9 +114,12 @@
     <section class="analysis">
       <h2 class="section-title">🧑‍🔬 {{ 'counters.analysisTitle' | translate }}</h2>
       @if (analyzing()) {
-        <p class="hint">{{ 'counters.analyzing' | translate }}</p>
+        <div class="loading-row" aria-live="polite">
+          <span class="mini-spinner" aria-hidden="true"></span>
+          <span>{{ 'counters.analyzing' | translate }}</span>
+        </div>
       } @else if (analysis()) {
-        <p class="analysis-text">{{ analysis() }}</p>
+        <div class="analysis-text" [innerHTML]="analysis() | markdown"></div>
       }
     </section>
   }

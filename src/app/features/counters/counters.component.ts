@@ -1,8 +1,8 @@
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, signal, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { RouterLink } from '@angular/router';
-import { AutoComplete, AutoCompleteCompleteEvent, AutoCompleteSelectEvent } from 'primeng/autocomplete';
+import { Subject, of, debounceTime, switchMap, catchError } from 'rxjs';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PokemonListItem } from '../../core/models';
 import { PokemonService } from '../../core/services/pokemon.service';
@@ -11,6 +11,7 @@ import { LlmService, ChatMessage } from '../../core/services/llm.service';
 import { LanguageService } from '../../core/services/language.service';
 import { GENERATION_RANGES } from '../../core/services/poke-api.helpers';
 import { TypeBadgeComponent } from '../../shared/components/type-badge/type-badge.component';
+import { MarkdownPipe } from '../../shared/pipes/markdown.pipe';
 import { environment } from '../../../environments/environment';
 
 const MAX_TARGETS = 6;
@@ -23,20 +24,22 @@ const MAX_TARGETS = 6;
 @Component({
   selector: 'app-counters',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, AutoComplete, TypeBadgeComponent, TranslatePipe],
+  imports: [CommonModule, FormsModule, RouterLink, TypeBadgeComponent, TranslatePipe, MarkdownPipe],
   templateUrl: './counters.component.html',
   styleUrl: './counters.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class CountersComponent {
+export class CountersComponent implements OnInit {
   private pokemonService = inject(PokemonService);
   private counterService = inject(CounterService);
   private llm = inject(LlmService);
   private lang = inject(LanguageService);
   private translate = inject(TranslateService);
 
-  protected searchValue: PokemonListItem | string = '';
+  protected searchTerm = '';
   protected readonly searchSuggestions = signal<PokemonListItem[]>([]);
+  protected readonly showDropdown = signal(false);
+  private readonly search$ = new Subject<string>();
 
   protected readonly targets = signal<PokemonListItem[]>([]);
   protected readonly selectedGeneration = signal<number>(1);
@@ -53,26 +56,35 @@ export class CountersComponent {
 
   // ---- Selección de objetivos ----
 
-  protected onSearchComplete(event: AutoCompleteCompleteEvent): void {
-    const query = (event.query ?? '').trim();
-    if (query.length < 2) {
-      this.searchSuggestions.set([]);
-      return;
-    }
-    this.pokemonService.search(query, 10).subscribe({
-      next: results => this.searchSuggestions.set(results),
-      error: () => this.searchSuggestions.set([])
-    });
+  ngOnInit(): void {
+    // Búsqueda sobre toda la Pokédex con debounce (como la home, pero con dropdown propio).
+    this.search$.pipe(
+      debounceTime(250),
+      switchMap(q => q.trim().length < 2
+        ? of([] as PokemonListItem[])
+        : this.pokemonService.search(q, 10).pipe(catchError(() => of([] as PokemonListItem[]))))
+    ).subscribe(results => this.searchSuggestions.set(results));
   }
 
-  protected onSearchSelect(event: AutoCompleteSelectEvent): void {
-    const item = event.value as PokemonListItem;
-    this.searchValue = '';
+  protected onSearchInput(value: string): void {
+    this.searchTerm = value;
+    this.showDropdown.set(true);
+    this.search$.next(value);
+  }
+
+  protected selectTarget(item: PokemonListItem): void {
+    this.searchTerm = '';
     this.searchSuggestions.set([]);
+    this.showDropdown.set(false);
     if (!item?.id) return;
     if (this.targets().some(t => t.id === item.id)) return;
     if (this.targets().length >= MAX_TARGETS) return;
     this.targets.update(list => [...list, item]);
+  }
+
+  /** Oculta el desplegable con un pequeño retardo para permitir el click en una opción. */
+  protected hideDropdownSoon(): void {
+    setTimeout(() => this.showDropdown.set(false), 150);
   }
 
   protected removeTarget(id: number): void {

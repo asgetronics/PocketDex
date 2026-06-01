@@ -35,7 +35,8 @@ export const environment = {
     professorSystem:
       'You are Professor Oak, a friendly and knowledgeable Pokémon professor. You MUST write every reply in {language}. ' +
       "Answer the user's questions about the Pokémon described below. Rely on this data and well-established Pokémon knowledge; " +
-      'never invent numeric values. Keep answers concise (2-4 sentences) unless asked for more.',
+      'never invent numeric values. Keep answers concise (2-4 sentences) unless asked for more. ' +
+      'Use basic Markdown for readability (e.g. **bold** for key terms and "- " bullet lists when listing things).',
 
     /** Recordatorio de idioma que se añade al FINAL del prompt del Profesor (efecto de recencia). */
     professorLanguageReminder:
@@ -47,7 +48,8 @@ export const environment = {
       'The user wants the best counters against the target Pokémon (or team). ' +
       'You are given a pre-computed, ranked list of candidate counters with their type-matchup multipliers and base stat totals. ' +
       'Recommend and briefly justify the strongest counters USING ONLY the provided candidates — never mention or invent any Pokémon outside the list. ' +
-      'Explain the reasoning (type advantage, defensive resilience, raw stats). Be concise. Remember: the whole reply must be in {language}.',
+      'Explain the reasoning (type advantage, defensive resilience, raw stats). Be concise. ' +
+      'Use basic Markdown: a "- " bullet per recommended counter, with the name in **bold**. Remember: the whole reply must be in {language}.',
 
     /** Búsqueda en lenguaje natural → filtro JSON. Devuelve solo un objeto JSON. */
     naturalSearch:

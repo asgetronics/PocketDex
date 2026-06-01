@@ -6,6 +6,7 @@ import { LlmService, ChatMessage } from '../../../core/services/llm.service';
 import { TypeService } from '../../../core/services/type.service';
 import { LanguageService } from '../../../core/services/language.service';
 import { MAIN_TYPE_NAMES } from '../../../core/services/poke-api.helpers';
+import { MarkdownPipe } from '../../../shared/pipes/markdown.pipe';
 import { environment } from '../../../../environments/environment';
 
 interface ChatTurn {
@@ -21,7 +22,7 @@ interface ChatTurn {
 @Component({
   selector: 'app-professor-chat',
   standalone: true,
-  imports: [FormsModule, TranslatePipe],
+  imports: [FormsModule, TranslatePipe, MarkdownPipe],
   templateUrl: './professor-chat.component.html',
   styleUrl: './professor-chat.component.scss',
   changeDetection: ChangeDetectionStrategy.OnPush
