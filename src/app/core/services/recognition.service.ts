@@ -1,5 +1,6 @@
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
+import { SKIP_ERROR_TOAST } from '../interceptors/error-context';
 import { Observable, from, of, forkJoin, switchMap, map, catchError, throwError } from 'rxjs';
 import { RecognitionAlternative, RecognitionResponse } from '../models';
 import { ConfigService } from './config.service';
@@ -89,7 +90,11 @@ export class RecognitionService {
       temperature: 0
     };
 
-    return this.http.post<ChatCompletionResponse>(cfg.baseUrl, body, { headers }).pipe(
+    // El componente scan ya muestra su propio error inline: omitimos el toast global.
+    return this.http.post<ChatCompletionResponse>(cfg.baseUrl, body, {
+      headers,
+      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
+    }).pipe(
       map(res => {
         const content = res.choices?.[0]?.message?.content ?? '';
         return typeof content === 'string' ? content : JSON.stringify(content);

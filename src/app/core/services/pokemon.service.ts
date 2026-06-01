@@ -1,5 +1,6 @@
 import { Injectable, inject } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpContext } from '@angular/common/http';
+import { SKIP_ERROR_TOAST } from '../interceptors/error-context';
 import { TranslateService } from '@ngx-translate/core';
 import { Observable, forkJoin, of, map, switchMap, catchError } from 'rxjs';
 import {
@@ -151,7 +152,9 @@ export class PokemonService {
     generation?: number,
     type?: string
   ): Observable<PokemonListResponse> {
-    return this.getCandidateIds(generation, type).pipe(
+    // El listado lo consumen home y battle, que ya muestran su propio error inline:
+    // desactivamos el toast global para evitar dobles avisos.
+    return this.getCandidateIds(generation, type, true).pipe(
       switchMap(ids => {
         const totalCount = ids.length;
         const totalPages = Math.max(1, Math.ceil(totalCount / pageSize));
@@ -160,7 +163,7 @@ export class PokemonService {
         if (slice.length === 0) {
           return of<PokemonListResponse>({ items: [], totalCount, page, pageSize, totalPages });
         }
-        return forkJoin(slice.map(id => this.fetchPokemonRaw(id))).pipe(
+        return forkJoin(slice.map(id => this.fetchPokemonRaw(id, true))).pipe(
           map(raws => ({
             items: raws.map(raw => this.toListItem(raw)),
             totalCount,
@@ -240,7 +243,7 @@ export class PokemonService {
   resolveIdByName(name: string): Observable<number | null> {
     const slug = (name ?? '').trim().toLowerCase();
     if (!slug) return of(null);
-    return this.fetchPokemonRaw(slug).pipe(
+    return this.fetchPokemonRaw(slug, true).pipe(
       map(raw => raw?.id ?? null),
       catchError(() => of(null))
     );
@@ -257,9 +260,9 @@ export class PokemonService {
 
   // -------- Internal: candidate id lists for paginated listing --------
 
-  private getCandidateIds(generation?: number, type?: string): Observable<number[]> {
+  private getCandidateIds(generation?: number, type?: string, skipErrorToast = false): Observable<number[]> {
     if (type) {
-      return this.getIdsByType(type).pipe(map(ids => {
+      return this.getIdsByType(type, skipErrorToast).pipe(map(ids => {
         if (!generation) return ids;
         const range = GENERATION_RANGES[generation];
         if (!range) return ids;
@@ -280,10 +283,10 @@ export class PokemonService {
     return out;
   }
 
-  private getIdsByType(typeName: string): Observable<number[]> {
+  private getIdsByType(typeName: string, skipErrorToast = false): Observable<number[]> {
     const key = `type-pokemons:${typeName}`;
     return this.cache.wrap(key,
-      () => this.http.get<RawTypeDetail>(`${this.baseUrl}/type/${typeName}`).pipe(
+      () => this.http.get<RawTypeDetail>(`${this.baseUrl}/type/${typeName}`, this.httpOptions(skipErrorToast)).pipe(
         map(detail => detail.pokemon
           .map(p => extractIdFromUrl(p.pokemon.url))
           .filter(id => id > 0 && id <= LAST_NATIONAL_DEX_ID)
@@ -306,9 +309,16 @@ export class PokemonService {
 
   // -------- Internal: raw fetch helpers (cached) --------
 
-  private fetchPokemonRaw(id: number | string): Observable<RawPokemon> {
+  private fetchPokemonRaw(id: number | string, skipErrorToast = false): Observable<RawPokemon> {
     return this.cache.wrap(`pokemon:${id}`,
-      () => this.http.get<RawPokemon>(`${this.baseUrl}/pokemon/${id}`));
+      () => this.http.get<RawPokemon>(`${this.baseUrl}/pokemon/${id}`, this.httpOptions(skipErrorToast)));
+  }
+
+  /** Opciones de `HttpClient` que, opcionalmente, desactivan el toast de error global. */
+  private httpOptions(skipErrorToast: boolean) {
+    return skipErrorToast
+      ? { context: new HttpContext().set(SKIP_ERROR_TOAST, true) }
+      : {};
   }
 
   private fetchSpeciesRaw(id: number | string): Observable<RawSpecies> {

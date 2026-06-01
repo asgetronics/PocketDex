@@ -1,4 +1,11 @@
 {
+  "common": {
+    "close": "Close"
+  },
+  "errors": {
+    "generic": "Something went wrong while contacting the server. Please try again.",
+    "network": "Couldn't connect. Check your connection and that the server is running."
+  },
   "nav": {
     "home": "Home",
     "battle": "Battle",

@@ -1,4 +1,11 @@
 {
+  "common": {
+    "close": "Cerrar"
+  },
+  "errors": {
+    "generic": "Se ha producido un error al comunicar con el servidor. Inténtalo de nuevo.",
+    "network": "No se pudo conectar. Comprueba tu conexión y que el servidor esté en ejecución."
+  },
   "nav": {
     "home": "Inicio",
     "battle": "Batalla",
