@@ -1,0 +1,40 @@
+<section class="professor-chat">
+  <h2 class="section-title">🧑‍🔬 {{ 'professorChat.title' | translate }}</h2>
+  <p class="professor-chat__intro">{{ 'professorChat.intro' | translate }}</p>
+
+  @if (turns().length > 0) {
+    <div class="professor-chat__log" aria-live="polite">
+      @for (turn of turns(); track $index) {
+        <div class="chat-bubble"
+             [class.chat-bubble--user]="turn.role === 'user'"
+             [class.chat-bubble--assistant]="turn.role === 'assistant'">
+          <span class="chat-bubble__role">
+            {{ (turn.role === 'user' ? 'professorChat.you' : 'professorChat.professor') | translate }}
+          </span>
+          <p class="chat-bubble__text">{{ turn.text }}</p>
+        </div>
+      }
+    </div>
+  }
+
+  @if (pending()) {
+    <p class="professor-chat__pending">{{ 'professorChat.thinking' | translate }}</p>
+  }
+  @if (error()) {
+    <p class="professor-chat__error" role="alert">{{ error() }}</p>
+  }
+
+  <form class="professor-chat__form" (ngSubmit)="send()">
+    <input
+      type="text"
+      class="professor-chat__input"
+      [(ngModel)]="draft"
+      name="draft"
+      [placeholder]="'professorChat.placeholder' | translate"
+      [disabled]="pending()"
+      autocomplete="off" />
+    <button type="submit" class="professor-chat__send" [disabled]="pending() || !draft.trim()">
+      {{ 'professorChat.send' | translate }}
+    </button>
+  </form>
+</section>

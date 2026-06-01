@@ -12,6 +12,7 @@ export interface PokemonListItem {
   types: PokemonType[];
   spriteUrl: string;
   generation: number;
+  stats: PokemonStats;
 }
 
 export interface PokemonStats {
@@ -70,7 +71,6 @@ export interface GenderRatio {
 }
 
 export interface PokemonDetail extends PokemonListItem {
-  stats: PokemonStats;
   height: number;
   weight: number;
   abilities: string[];

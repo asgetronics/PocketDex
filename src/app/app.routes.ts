@@ -17,6 +17,10 @@ export const routes: Routes = [
     loadComponent: () => import('./features/scan/scan.component').then(m => m.ScanComponent)
   },
   {
+    path: 'counters',
+    loadComponent: () => import('./features/counters/counters.component').then(m => m.CountersComponent)
+  },
+  {
     path: 'settings',
     loadComponent: () => import('./features/settings/settings.component').then(m => m.SettingsComponent)
   },

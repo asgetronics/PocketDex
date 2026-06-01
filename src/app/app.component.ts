@@ -25,6 +25,7 @@ import { LanguageService, AppLang } from './core/services/language.service';
       <a mat-button routerLink="/home" routerLinkActive="active-link">{{ 'nav.home' | translate }}</a>
       <a mat-button routerLink="/battle" routerLinkActive="active-link">{{ 'nav.battle' | translate }}</a>
       <a mat-button routerLink="/scan" routerLinkActive="active-link">{{ 'nav.scan' | translate }}</a>
+      <a mat-button routerLink="/counters" routerLinkActive="active-link">{{ 'nav.counters' | translate }}</a>
       <a mat-icon-button routerLink="/settings" routerLinkActive="active-link" [attr.aria-label]="'nav.settings' | translate">
         <mat-icon>settings</mat-icon>
       </a>

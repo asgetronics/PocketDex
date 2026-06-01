@@ -8,6 +8,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 import { PokemonService } from '../../core/services/pokemon.service';
 import { GenerationService } from '../../core/services/generation.service';
 import { TypeService } from '../../core/services/type.service';
+import { NaturalSearchService, NlFilterSpec, StatKey } from '../../core/services/natural-search.service';
 import { PokemonListItem, Generation, PokemonType } from '../../core/models';
 import { PokemonCardComponent } from '../../shared/components/pokemon-card/pokemon-card.component';
 import { LoadingSpinnerComponent } from '../../shared/components/loading-spinner/loading-spinner.component';
@@ -38,12 +39,24 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
   private pokemonService = inject(PokemonService);
   private generationService = inject(GenerationService);
   private typeService = inject(TypeService);
+  private naturalSearch = inject(NaturalSearchService);
   private router = inject(Router);
   private translate = inject(TranslateService);
 
   // Autocompletado
   searchValue: PokemonListItem | string = '';
   searchSuggestions = signal<PokemonListItem[]>([]);
+
+  // Búsqueda en lenguaje natural
+  nlQuery = '';
+  nlActive = signal<boolean>(false);
+  nlLoading = signal<boolean>(false);
+  nlError = signal<string | null>(null);
+  nlResults = signal<PokemonListItem[]>([]);
+  nlSpec = signal<NlFilterSpec | null>(null);
+  nlLimitedGen1 = signal<boolean>(false);
+  nlQueryLabel = signal<string>('');
+  nlSummary = computed<string>(() => this.buildNlSummary(this.nlSpec()));
 
   // Estado de datos
   pokemons = signal<PokemonListItem[]>([]);
@@ -86,7 +99,7 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
     this.observer = new IntersectionObserver(
       (entries) => {
         const entry = entries[0];
-        if (entry.isIntersecting && this.hasMore() && !this.loading() && !this.loadingMore()) {
+        if (entry.isIntersecting && !this.nlActive() && this.hasMore() && !this.loading() && !this.loadingMore()) {
           this.loadPokemons(this.currentPage() + 1, true);
         }
       },
@@ -180,5 +193,73 @@ export class HomeComponent implements OnInit, AfterViewInit, OnDestroy {
 
   retry(): void {
     this.loadPokemons(this.currentPage() > 1 ? this.currentPage() : 1);
+  }
+
+  // ---- Búsqueda en lenguaje natural ----
+
+  runNaturalSearch(): void {
+    const query = this.nlQuery.trim();
+    if (!query || this.nlLoading()) return;
+
+    this.nlLoading.set(true);
+    this.nlError.set(null);
+    this.nlQueryLabel.set(query);
+
+    this.naturalSearch.search(query).subscribe({
+      next: ({ items, spec, limitedToGen1 }) => {
+        this.nlResults.set(items);
+        this.nlSpec.set(spec);
+        this.nlLimitedGen1.set(limitedToGen1);
+        this.nlActive.set(true);
+        this.nlLoading.set(false);
+      },
+      error: () => {
+        this.nlError.set(this.translate.instant('home.nlError'));
+        this.nlLoading.set(false);
+      }
+    });
+  }
+
+  clearNaturalSearch(): void {
+    this.nlActive.set(false);
+    this.nlQuery = '';
+    this.nlResults.set([]);
+    this.nlSpec.set(null);
+    this.nlError.set(null);
+  }
+
+  private buildNlSummary(spec: NlFilterSpec | null): string {
+    if (!spec) return '';
+    const parts: string[] = [];
+    if (spec.type) parts.push(this.translate.instant('types.' + spec.type));
+    if (spec.generation) {
+      parts.push(this.translate.instant('generation.label', { roman: this.toRoman(spec.generation) }));
+    }
+    for (const f of spec.statFilters ?? []) {
+      parts.push(`${this.statLabel(f.stat)} ${f.op} ${f.value}`);
+    }
+    if (spec.sortBy) {
+      const arrow = spec.sortBy.order === 'asc' ? '↑' : '↓';
+      parts.push(`${this.statLabel(spec.sortBy.stat)} ${arrow}`);
+    }
+    return parts.join(' · ');
+  }
+
+  private statLabel(stat: StatKey): string {
+    const keys: Record<StatKey, string> = {
+      hp: 'pokemonDetail.statHp',
+      attack: 'pokemonDetail.statAttack',
+      defense: 'pokemonDetail.statDefense',
+      specialAttack: 'pokemonDetail.statSpecialAttack',
+      specialDefense: 'pokemonDetail.statSpecialDefense',
+      speed: 'pokemonDetail.statSpeed',
+      total: 'pokemonDetail.total'
+    };
+    return this.translate.instant(keys[stat]);
+  }
+
+  private toRoman(gen: number): string {
+    const romans: Record<number, string> = { 1: 'I', 2: 'II', 3: 'III', 4: 'IV', 5: 'V', 6: 'VI', 7: 'VII', 8: 'VIII', 9: 'IX' };
+    return romans[gen] ?? String(gen);
   }
 }

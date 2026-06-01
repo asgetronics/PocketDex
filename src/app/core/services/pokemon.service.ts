@@ -176,6 +176,15 @@ export class PokemonService {
     );
   }
 
+  /**
+   * Devuelve todos los Pokémon que cumplen un filtro (tipo y/o generación) en una sola lista,
+   * sin paginar. Usado por la búsqueda en lenguaje natural, que luego filtra/ordena por stats
+   * en cliente. Los items ya incluyen `stats`.
+   */
+  listAll(generation?: number, type?: string): Observable<PokemonListItem[]> {
+    return this.getList(1, LAST_NATIONAL_DEX_ID, generation, type).pipe(map(r => r.items));
+  }
+
   getById(id: number | string): Observable<PokemonDetail> {
     return forkJoin({
       raw: this.fetchPokemonRaw(id),
@@ -347,7 +356,8 @@ export class PokemonService {
         .sort((a, b) => a.slot - b.slot)
         .map(t => buildPokemonType(t.type.name)),
       spriteUrl: this.bestSpriteUrl(raw),
-      generation: generationForId(raw.id) ?? 0
+      generation: generationForId(raw.id) ?? 0,
+      stats: this.toStats(raw.stats)
     };
   }
 

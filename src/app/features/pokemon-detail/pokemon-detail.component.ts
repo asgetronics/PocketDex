@@ -12,6 +12,7 @@ import { SpriteGalleryComponent } from '../../shared/components/sprite-gallery/s
 import { AbilityCardComponent } from '../../shared/components/ability-card/ability-card.component';
 import { SpeciesInfoComponent } from '../../shared/components/species-info/species-info.component';
 import { MovesTableComponent } from '../../shared/components/moves-table/moves-table.component';
+import { ProfessorChatComponent } from './professor-chat/professor-chat.component';
 import { UIChart } from 'primeng/chart';
 import { TranslatePipe, TranslateService } from '@ngx-translate/core';
 
@@ -28,6 +29,7 @@ import { TranslatePipe, TranslateService } from '@ngx-translate/core';
     AbilityCardComponent,
     SpeciesInfoComponent,
     MovesTableComponent,
+    ProfessorChatComponent,
     UIChart,
     TranslatePipe
   ],

@@ -12,7 +12,7 @@ export class ConfigService {
     recognition: Object.freeze({
       baseUrl: environment.recognition.baseUrl,
       model: environment.recognition.model,
-      systemPrompt: environment.recognition.systemPrompt,
+      systemPrompt: environment.prompts.recognition,
       apiKey: secrets.recognitionApiKey ?? ''
     }),
     model3dUrlPattern: environment.model3dUrlPattern,
@@ -80,7 +80,9 @@ export class ConfigService {
       recognition: {
         baseUrl: this.pick(overrides.recognition?.baseUrl, defaults.recognition.baseUrl),
         model: this.pick(overrides.recognition?.model, defaults.recognition.model),
-        systemPrompt: this.pick(overrides.recognition?.systemPrompt, defaults.recognition.systemPrompt),
+        // El system prompt de reconocimiento ya no es configurable: se mantiene solo internamente
+        // (default de environment.ts), ya que solo afecta al reconocimiento por imagen.
+        systemPrompt: defaults.recognition.systemPrompt,
         apiKey: this.pick(overrides.recognition?.apiKey, defaults.recognition.apiKey)
       },
       model3dUrlPattern: this.pick(overrides.model3dUrlPattern, defaults.model3dUrlPattern),
@@ -111,7 +113,6 @@ export class ConfigService {
     const recognition: Partial<NonNullable<AppConfigOverrides['recognition']>> = {};
     if (this.hasValue(r.baseUrl)) recognition.baseUrl = r.baseUrl;
     if (this.hasValue(r.model)) recognition.model = r.model;
-    if (this.hasValue(r.systemPrompt)) recognition.systemPrompt = r.systemPrompt;
     if (this.hasValue(r.apiKey)) recognition.apiKey = r.apiKey;
     if (Object.keys(recognition).length > 0) out.recognition = recognition;
 

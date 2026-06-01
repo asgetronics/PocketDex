@@ -78,7 +78,8 @@ export class BattleService {
       name: p.name,
       types: p.types,
       spriteUrl: p.spriteUrl,
-      generation: p.generation
+      generation: p.generation,
+      stats: p.stats
     };
   }
 

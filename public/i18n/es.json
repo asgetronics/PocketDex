@@ -10,8 +10,39 @@
     "home": "Inicio",
     "battle": "Batalla",
     "scan": "Escanear",
+    "counters": "Counters",
     "settings": "Ajustes",
     "language": "Idioma"
+  },
+  "professorChat": {
+    "title": "Consulta al Profesor",
+    "intro": "Pregunta lo que quieras sobre este Pokémon: tipos, estrategia, evoluciones…",
+    "placeholder": "Escribe tu pregunta…",
+    "send": "Enviar",
+    "thinking": "El Profesor está pensando…",
+    "error": "No se pudo obtener respuesta. Revisa la configuración del modelo en Ajustes.",
+    "you": "Tú",
+    "professor": "Profesor"
+  },
+  "counters": {
+    "title": "Mejores counters",
+    "subtitle": "Elige un Pokémon o un equipo y descubre quién lo contrarresta mejor",
+    "back": "Volver al inicio",
+    "targetsLabel": "Objetivo(s)",
+    "searchPlaceholder": "Busca un Pokémon por nombre o número…",
+    "noTargets": "Añade al menos un Pokémon objetivo.",
+    "removeTarget": "Quitar objetivo",
+    "generationLabel": "Generación de candidatos",
+    "analyze": "Analizar",
+    "computing": "Calculando…",
+    "analyzing": "El Profesor redacta el análisis…",
+    "resultsTitle": "Mejores counters",
+    "analysisTitle": "Análisis del Profesor",
+    "offensive": "Daño ofensivo contra el objetivo",
+    "defensive": "Daño que recibe del objetivo",
+    "baseStatTotal": "Suma de estadísticas base",
+    "error": "No se pudieron calcular los counters. Inténtalo de nuevo.",
+    "analysisError": "No se pudo generar el análisis del Profesor."
   },
   "lang": {
     "es": "Español",
@@ -37,7 +68,15 @@
     "loadingPokemon": "Cargando Pokémon",
     "noResults": "No se encontraron Pokémon con los filtros seleccionados",
     "loadingMore": "Cargando más Pokémon",
-    "loadError": "Error al cargar la lista de Pokémon. Por favor, verifica que el servidor esté en ejecución."
+    "loadError": "Error al cargar la lista de Pokémon. Por favor, verifica que el servidor esté en ejecución.",
+    "nlPlaceholder": "Búsqueda en lenguaje natural (ej: los eléctricos más rápidos)",
+    "nlSearch": "Buscar",
+    "nlSearching": "Buscando…",
+    "nlError": "No se pudo interpretar la búsqueda. Revisa la configuración del modelo en Ajustes.",
+    "nlResultsFor": "Resultados para: «{{query}}»",
+    "nlClear": "Limpiar búsqueda",
+    "nlLimitedGen1": "Sin tipo ni generación: búsqueda limitada a la 1ª generación.",
+    "nlNoResults": "Ningún Pokémon coincide con esa búsqueda."
   },
   "battle": {
     "title": "⚔️ Simulador de Batalla",
@@ -104,7 +143,7 @@
     "tabs": {
       "ariaLabel": "Secciones de configuración",
       "pokeapi": "PokéAPI",
-      "recognition": "Reconocimiento",
+      "recognition": "Configuración IA",
       "model3d": "Modelos 3D",
       "cache": "Caché"
     },
@@ -122,14 +161,15 @@
       "baseUrlLabel": "URL base de PokéAPI"
     },
     "recognition": {
-      "legend": "Reconocimiento (Vision LLM)",
+      "legend": "Configuración de IA (LLM)",
+      "usedFor": "Este modelo de IA se usa en toda la app: reconocimiento de Pokémon por imagen, chat con el Profesor en las fichas, análisis de mejores counters y búsqueda en lenguaje natural.",
       "description": {
         "before": "Endpoint OpenAI-compatible (chat/completions con",
-        "after": "). Por defecto se usa Pollinations."
+        "after": ")."
       },
       "warning": {
         "label": "Importante:",
-        "before": "es necesario registrarse en",
+        "before": " Por defecto se usa Pollinations como proveedor de AI. Es necesario registrarse en",
         "after": "y pegar el token aquí abajo en \"API key\"."
       },
       "endpointLabel": "URL del endpoint",
@@ -142,11 +182,6 @@
         "before": "Se envía como",
         "middle": "Se almacena en",
         "after": "de tu navegador."
-      },
-      "systemPromptLabel": "System prompt",
-      "systemPromptHelp": {
-        "before": "Deja en blanco para usar el prompt por defecto, que obliga al modelo a devolver JSON con",
-        "and": "y"
       }
     },
     "model3d": {

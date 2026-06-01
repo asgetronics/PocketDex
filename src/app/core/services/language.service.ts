@@ -22,8 +22,15 @@ export class LanguageService {
   /** Inicializa ngx-translate con el idioma persistido o el del navegador (sin recargar). */
   init(): void {
     this.translate.addLangs(SUPPORTED);
-    this.translate.setFallbackLang(FALLBACK);
-    this.applyLang(this.resolveInitialLang());
+    const initial = this.resolveInitialLang();
+    // IMPORTANTE: no fijar el fallback cuando coincide con el idioma inicial. Si `use(lang)` y
+    // `setFallbackLang(lang)` cargan el MISMO idioma a la vez, comparten la petición interna de
+    // ngx-translate y el idioma activo queda sin aplicar (se ven las claves). El idioma inicial
+    // ya está completo, así que el fallback solo aporta valor cuando es distinto.
+    if (initial !== FALLBACK) {
+      this.translate.setFallbackLang(FALLBACK);
+    }
+    this.applyLang(initial);
   }
 
   /**

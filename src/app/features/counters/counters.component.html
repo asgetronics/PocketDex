@@ -1,0 +1,105 @@
+<div class="counters-container">
+  <header class="counters-header">
+    <a routerLink="/home" class="back-link">← {{ 'counters.back' | translate }}</a>
+    <h1>🛡️ {{ 'counters.title' | translate }}</h1>
+    <p>{{ 'counters.subtitle' | translate }}</p>
+  </header>
+
+  <!-- Selección de objetivos -->
+  <section class="targets-panel">
+    <label class="field-label">{{ 'counters.targetsLabel' | translate }}</label>
+    <p-autoComplete
+      [(ngModel)]="searchValue"
+      [suggestions]="searchSuggestions()"
+      [delay]="250"
+      [minLength]="2"
+      [forceSelection]="true"
+      [placeholder]="'counters.searchPlaceholder' | translate"
+      optionLabel="name"
+      (completeMethod)="onSearchComplete($event)"
+      (onSelect)="onSearchSelect($event)">
+      <ng-template let-item pTemplate="item">
+        <div class="search-suggestion">
+          <img [src]="item.spriteUrl" [alt]="item.name" class="search-suggestion__sprite" />
+          <span class="search-suggestion__name">#{{ item.number.toString().padStart(3, '0') }} {{ item.name }}</span>
+        </div>
+      </ng-template>
+    </p-autoComplete>
+
+    @if (targets().length > 0) {
+      <ul class="target-chips">
+        @for (t of targets(); track t.id) {
+          <li class="target-chip">
+            <img [src]="t.spriteUrl" [alt]="t.name" />
+            <span>{{ t.name }}</span>
+            <button type="button" class="target-chip__remove"
+                    [attr.aria-label]="'counters.removeTarget' | translate"
+                    (click)="removeTarget(t.id)">×</button>
+          </li>
+        }
+      </ul>
+    } @else {
+      <p class="hint">{{ 'counters.noTargets' | translate }}</p>
+    }
+
+    <div class="analyze-row">
+      <label class="field-label" for="gen-select">{{ 'counters.generationLabel' | translate }}</label>
+      <select id="gen-select" [value]="selectedGeneration()" (change)="onGenerationChange($event)">
+        @for (g of generations; track g.id) {
+          <option [value]="g.id">{{ g.id }} · {{ g.region }}</option>
+        }
+      </select>
+      <button type="button" class="primary-button"
+              [disabled]="targets().length === 0 || computing()"
+              (click)="analyze()">
+        {{ computing() ? ('counters.computing' | translate) : ('counters.analyze' | translate) }}
+      </button>
+    </div>
+  </section>
+
+  @if (error()) {
+    <p class="error-message" role="alert">{{ error() }}</p>
+  }
+
+  <!-- Ranking determinista -->
+  @if (candidates().length > 0) {
+    <section class="results">
+      <h2 class="section-title">{{ 'counters.resultsTitle' | translate }}</h2>
+      <div class="candidate-grid">
+        @for (c of candidates(); track c.item.id; let i = $index) {
+          <a class="candidate-card" [routerLink]="['/pokemon', c.item.id]">
+            <span class="candidate-rank">#{{ i + 1 }}</span>
+            <img [src]="c.item.spriteUrl" [alt]="c.item.name" loading="lazy" />
+            <span class="candidate-name">{{ c.item.name }}</span>
+            <div class="candidate-types">
+              @for (type of c.item.types; track type.id) {
+                <app-type-badge [type]="type" />
+              }
+            </div>
+            <div class="candidate-metrics">
+              <span class="metric metric--off" [title]="'counters.offensive' | translate">
+                ⚔️ ×{{ c.offensive | number: '1.0-2' }}
+              </span>
+              <span class="metric metric--def" [title]="'counters.defensive' | translate">
+                🛡️ ×{{ c.defensive | number: '1.0-2' }}
+              </span>
+              <span class="metric metric--bst" [title]="'counters.baseStatTotal' | translate">
+                ∑ {{ c.item.stats.total }}
+              </span>
+            </div>
+          </a>
+        }
+      </div>
+    </section>
+
+    <!-- Análisis del LLM -->
+    <section class="analysis">
+      <h2 class="section-title">🧑‍🔬 {{ 'counters.analysisTitle' | translate }}</h2>
+      @if (analyzing()) {
+        <p class="hint">{{ 'counters.analyzing' | translate }}</p>
+      } @else if (analysis()) {
+        <p class="analysis-text">{{ analysis() }}</p>
+      }
+    </section>
+  }
+</div>

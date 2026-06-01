@@ -42,6 +42,28 @@
     </p-autoComplete>
   </div>
 
+  <!-- Búsqueda en lenguaje natural (LLM) -->
+  <div class="nl-search">
+    <input
+      type="text"
+      class="nl-search__input"
+      [(ngModel)]="nlQuery"
+      [placeholder]="'home.nlPlaceholder' | translate"
+      [disabled]="nlLoading()"
+      (keydown.enter)="runNaturalSearch()" />
+    <button
+      type="button"
+      class="nl-search__button"
+      [disabled]="nlLoading() || !nlQuery.trim()"
+      (click)="runNaturalSearch()">
+      ✨ {{ nlLoading() ? ('home.nlSearching' | translate) : ('home.nlSearch' | translate) }}
+    </button>
+  </div>
+  @if (nlError()) {
+    <p class="nl-search__error" role="alert">{{ nlError() }}</p>
+  }
+
+  @if (!nlActive()) {
   <!-- Barra de filtros -->
   <div class="filter-bar">
     <div class="filter-group">
@@ -143,5 +165,38 @@
     <div class="loading-more" aria-live="polite" [attr.aria-label]="'home.loadingMore' | translate">
       <app-loading-spinner />
     </div>
+  }
+  }
+
+  <!-- Resultados de la búsqueda en lenguaje natural -->
+  @if (nlActive()) {
+    <section class="nl-results">
+      <div class="nl-banner">
+        <div class="nl-banner__info">
+          <span class="nl-banner__query">{{ 'home.nlResultsFor' | translate:{ query: nlQueryLabel() } }}</span>
+          @if (nlSummary()) {
+            <span class="nl-banner__filters">{{ nlSummary() }}</span>
+          }
+          @if (nlLimitedGen1()) {
+            <span class="nl-banner__note">{{ 'home.nlLimitedGen1' | translate }}</span>
+          }
+        </div>
+        <button type="button" class="clear-button" (click)="clearNaturalSearch()">
+          {{ 'home.nlClear' | translate }}
+        </button>
+      </div>
+
+      @if (nlResults().length > 0) {
+        <div class="pokemon-grid">
+          @for (pokemon of nlResults(); track pokemon.id) {
+            <app-pokemon-card [pokemon]="pokemon" />
+          }
+        </div>
+      } @else {
+        <div class="no-results">
+          <p>{{ 'home.nlNoResults' | translate }}</p>
+        </div>
+      }
+    </section>
   }
 </div>

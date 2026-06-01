@@ -1,14 +1,9 @@
-import { HttpClient, HttpHeaders, HttpContext } from '@angular/common/http';
 import { Injectable, inject } from '@angular/core';
-import { SKIP_ERROR_TOAST } from '../interceptors/error-context';
-import { Observable, from, of, forkJoin, switchMap, map, catchError, throwError } from 'rxjs';
+import { Observable, from, of, forkJoin, switchMap, map } from 'rxjs';
 import { RecognitionAlternative, RecognitionResponse } from '../models';
 import { ConfigService } from './config.service';
 import { PokemonService } from './pokemon.service';
-
-interface ChatCompletionResponse {
-  choices?: { message?: { content?: string } }[];
-}
+import { LlmService, ChatMessage } from './llm.service';
 
 interface ParsedRecognition {
   name: string;
@@ -29,9 +24,9 @@ interface ParsedRecognition {
  */
 @Injectable({ providedIn: 'root' })
 export class RecognitionService {
-  private http = inject(HttpClient);
   private config = inject(ConfigService);
   private pokemonService = inject(PokemonService);
+  private llm = inject(LlmService);
 
   recognize(image: Blob, _filename = 'capture.png', hint?: string): Observable<RecognitionResponse> {
     return from(this.blobToDataUrl(image, _filename)).pipe(
@@ -65,42 +60,23 @@ export class RecognitionService {
 
   private callModel(dataUrl: string, hint?: string): Observable<string> {
     const cfg = this.config.get().recognition;
-    const headers = new HttpHeaders({
-      'Content-Type': 'application/json',
-      ...(cfg.apiKey ? { Authorization: `Bearer ${cfg.apiKey}` } : {})
-    });
 
     const userText = (hint && hint.trim().length > 0)
       ? `Which Pokémon is in this image? Hint: ${hint.trim()}`
       : 'Which Pokémon is in this image?';
 
-    const body = {
-      model: cfg.model,
-      messages: [
-        { role: 'system', content: cfg.systemPrompt },
-        {
-          role: 'user',
-          content: [
-            { type: 'text', text: userText },
-            { type: 'image_url', image_url: { url: dataUrl } }
-          ]
-        }
-      ],
-      response_format: { type: 'json_object' },
-      temperature: 0
-    };
+    const messages: ChatMessage[] = [
+      { role: 'system', content: cfg.systemPrompt },
+      {
+        role: 'user',
+        content: [
+          { type: 'text', text: userText },
+          { type: 'image_url', image_url: { url: dataUrl } }
+        ]
+      }
+    ];
 
-    // El componente scan ya muestra su propio error inline: omitimos el toast global.
-    return this.http.post<ChatCompletionResponse>(cfg.baseUrl, body, {
-      headers,
-      context: new HttpContext().set(SKIP_ERROR_TOAST, true)
-    }).pipe(
-      map(res => {
-        const content = res.choices?.[0]?.message?.content ?? '';
-        return typeof content === 'string' ? content : JSON.stringify(content);
-      }),
-      catchError(err => throwError(() => err))
-    );
+    return this.llm.chat(messages, { json: true, temperature: 0 });
   }
 
   // ---- Parsing del JSON del modelo ----

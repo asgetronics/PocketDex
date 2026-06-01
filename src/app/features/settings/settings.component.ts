@@ -49,8 +49,7 @@ export class SettingsComponent {
       recognition: this.fb.group({
         baseUrl: [overrides.recognition?.baseUrl ?? ''],
         model: [overrides.recognition?.model ?? ''],
-        apiKey: [overrides.recognition?.apiKey ?? ''],
-        systemPrompt: [overrides.recognition?.systemPrompt ?? '']
+        apiKey: [overrides.recognition?.apiKey ?? '']
       }),
       model3dUrlPattern: [overrides.model3dUrlPattern ?? ''],
       model3dShinyUrlPattern: [overrides.model3dShinyUrlPattern ?? '']
@@ -67,7 +66,7 @@ export class SettingsComponent {
     this.config.resetOverrides();
     this.form.reset({
       pokeApiBaseUrl: '',
-      recognition: { baseUrl: '', model: '', apiKey: '', systemPrompt: '' },
+      recognition: { baseUrl: '', model: '', apiKey: '' },
       model3dUrlPattern: '',
       model3dShinyUrlPattern: ''
     });

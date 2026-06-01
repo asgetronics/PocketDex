@@ -10,8 +10,39 @@
     "home": "Home",
     "battle": "Battle",
     "scan": "Scan",
+    "counters": "Counters",
     "settings": "Settings",
     "language": "Language"
+  },
+  "professorChat": {
+    "title": "Ask the Professor",
+    "intro": "Ask anything about this Pokémon: types, strategy, evolutions…",
+    "placeholder": "Type your question…",
+    "send": "Send",
+    "thinking": "The Professor is thinking…",
+    "error": "Couldn't get an answer. Check the model settings in Settings.",
+    "you": "You",
+    "professor": "Professor"
+  },
+  "counters": {
+    "title": "Best counters",
+    "subtitle": "Pick a Pokémon or a team and find out who counters it best",
+    "back": "Back to home",
+    "targetsLabel": "Target(s)",
+    "searchPlaceholder": "Search a Pokémon by name or number…",
+    "noTargets": "Add at least one target Pokémon.",
+    "removeTarget": "Remove target",
+    "generationLabel": "Candidate generation",
+    "analyze": "Analyze",
+    "computing": "Computing…",
+    "analyzing": "The Professor is writing the analysis…",
+    "resultsTitle": "Best counters",
+    "analysisTitle": "Professor's analysis",
+    "offensive": "Offensive damage against the target",
+    "defensive": "Damage taken from the target",
+    "baseStatTotal": "Base stat total",
+    "error": "Couldn't compute the counters. Please try again.",
+    "analysisError": "Couldn't generate the Professor's analysis."
   },
   "lang": {
     "es": "Español",
@@ -37,7 +68,15 @@
     "loadingPokemon": "Loading Pokémon",
     "noResults": "No Pokémon found with the selected filters",
     "loadingMore": "Loading more Pokémon",
-    "loadError": "Error loading the Pokémon list. Please verify that the server is running."
+    "loadError": "Error loading the Pokémon list. Please verify that the server is running.",
+    "nlPlaceholder": "Natural-language search (e.g. the fastest electric ones)",
+    "nlSearch": "Search",
+    "nlSearching": "Searching…",
+    "nlError": "Couldn't interpret the search. Check the model settings in Settings.",
+    "nlResultsFor": "Results for: “{{query}}”",
+    "nlClear": "Clear search",
+    "nlLimitedGen1": "No type or generation given: search limited to the 1st generation.",
+    "nlNoResults": "No Pokémon matches that search."
   },
   "battle": {
     "title": "⚔️ Battle Simulator",
@@ -104,7 +143,7 @@
     "tabs": {
       "ariaLabel": "Settings sections",
       "pokeapi": "PokéAPI",
-      "recognition": "Recognition",
+      "recognition": "AI configuration",
       "model3d": "3D Models",
       "cache": "Cache"
     },
@@ -122,7 +161,8 @@
       "baseUrlLabel": "PokéAPI base URL"
     },
     "recognition": {
-      "legend": "Recognition (Vision LLM)",
+      "legend": "AI configuration (LLM)",
+      "usedFor": "This AI model is used across the whole app: image-based Pokémon recognition, the Professor chat on detail pages, best-counters analysis and natural-language search.",
       "description": {
         "before": "OpenAI-compatible endpoint (chat/completions with",
         "after": "). Pollinations is used by default."
@@ -142,11 +182,6 @@
         "before": "It is sent as",
         "middle": "It is stored in your browser's",
         "after": "."
-      },
-      "systemPromptLabel": "System prompt",
-      "systemPromptHelp": {
-        "before": "Leave blank to use the default prompt, which forces the model to return JSON with",
-        "and": "and"
       }
     },
     "model3d": {

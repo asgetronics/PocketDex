@@ -130,6 +130,9 @@
           <p class="no-evolution">{{ 'pokemonDetail.noEvolutions' | translate }}</p>
         }
       </div>
+
+      <!-- Consulta al Profesor (chat LLM, grounded en este Pokémon) -->
+      <app-professor-chat [pokemon]="pokemon()!" [evolution]="evolutionChain()" />
     </div>
   }
 </div>

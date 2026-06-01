@@ -64,9 +64,8 @@
             <fieldset class="card" formGroupName="recognition">
               <div class="card-body">
                 <legend class="h5 mb-3">{{ 'settings.recognition.legend' | translate }}</legend>
-                <p class="text-muted small mb-3">
-                  {{ 'settings.recognition.description.before' | translate }} <code>image_url</code>{{ 'settings.recognition.description.after' | translate }}
-                </p>
+                <p class="small mb-2">{{ 'settings.recognition.usedFor' | translate }}</p>
+
                 <div class="alert alert-warning small py-2 px-3 mb-3">
                   <strong>{{ 'settings.recognition.warning.label' | translate }}</strong> {{ 'settings.recognition.warning.before' | translate }}
                   <a href="https://enter.pollinations.ai" target="_blank" rel="noopener">enter.pollinations.ai</a>
@@ -84,7 +83,10 @@
                     autocomplete="off"
                   />
                   <div class="form-text">
-                    {{ 'settings.common.default' | translate }} <code>{{ defaults.recognition.baseUrl }}</code>
+                    {{ 'settings.common.default' | translate }} <code>{{ defaults.recognition.baseUrl }}</code> 
+                    <p>
+                      {{ 'settings.recognition.description.before' | translate }} image_url {{ 'settings.recognition.description.after' | translate }}
+                    </p>
                   </div>
                 </div>
 
@@ -129,20 +131,6 @@
                   </div>
                 </div>
 
-                <div class="mb-3">
-                  <label for="recSystemPrompt" class="form-label">{{ 'settings.recognition.systemPromptLabel' | translate }}</label>
-                  <textarea
-                    id="recSystemPrompt"
-                    class="form-control"
-                    formControlName="systemPrompt"
-                    rows="5"
-                    [placeholder]="defaults.recognition.systemPrompt"
-                  ></textarea>
-                  <div class="form-text">
-                    {{ 'settings.recognition.systemPromptHelp.before' | translate }}
-                    <code>pokemonName</code>, <code>confidence</code> {{ 'settings.recognition.systemPromptHelp.and' | translate }} <code>alternatives</code>.
-                  </div>
-                </div>
               </div>
             </fieldset>
           }

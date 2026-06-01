@@ -20,8 +20,10 @@ export const appConfig: ApplicationConfig = {
       loader: provideTranslateHttpLoader({
         prefix: '/i18n/',
         suffix: '.json'
-      }),
-      fallbackLang: 'en'
+      })
+      // El fallback lo gestiona LanguageService.init(), y solo cuando difiere del idioma activo:
+      // si `use(lang)` y `setFallbackLang(lang)` cargan el mismo idioma a la vez, comparten la
+      // petición interna de ngx-translate y el idioma activo queda sin aplicar (se ven las claves).
     })
   ]
 };
