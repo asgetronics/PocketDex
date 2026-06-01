@@ -1,6 +1,6 @@
 # PocketDex
 
-> A creature encyclopedia built with Angular: browse, search, compare in battle and even identify creatures from a photo using AI.
+> A creature encyclopedia built with Angular: browse, search, compare in battle, and tap into AI to identify creatures from a photo, chat with the Professor, find the best counters and search in natural language.
 
 **PocketDex is a personal learning project, released for free use.** It was built to explore Angular 19, standalone components, signals, internationalization and integrating public APIs. Feel free to clone it, study it, modify it and reuse it — see the [License](#license) section.
 
@@ -15,9 +15,17 @@
 - 🧪 **Filters** by generation and elemental type.
 - 🗂️ **Detail page**: base stats (radar chart), abilities, level-up moves, evolution chain, type effectiveness, sprite gallery and **rotatable 3D models**.
 - ⚔️ **Battle simulator**: pick two creatures and get a stats + type-advantage analysis.
-- 📷 **Image recognition (scan)**: upload an image or use the camera and let a vision LLM identify the creature.
 - 🌐 **Internationalization (i18n)**: English and Spanish, auto-detected from the browser, switchable at runtime.
-- ⚙️ **Settings page**: override API endpoints, recognition model/key and 3D model URLs at runtime (persisted in `localStorage`).
+- ⚙️ **Settings page**: override API endpoints, AI model/key and 3D model URLs at runtime (persisted in `localStorage`).
+
+### AI-powered features
+
+All of these share a single OpenAI-compatible LLM endpoint (configured once in **Settings → AI configuration**):
+
+- 📷 **Image recognition (scan)**: upload an image or use the camera and let a vision model identify the creature.
+- 🧑‍🔬 **Ask the Professor**: a multi-turn chat on each detail page, grounded in that creature's data (stats, abilities, type matchups, evolution).
+- 🛡️ **Best counters**: pick a creature or a team and get the best counters — ranked deterministically from the type chart + stats, with an LLM-written analysis.
+- ✨ **Natural-language search**: type a free query on the home page (e.g. *"the fastest electric ones"*) and a model turns it into filters.
 
 ## Tech stack
 
@@ -68,12 +76,11 @@ npm test
 
 Most settings have sensible defaults in `src/environments/environment.ts` and can be **overridden at runtime** from the in-app **Settings** page (saved to `localStorage`).
 
-### Image recognition (optional)
+### AI configuration (optional)
 
-The scan feature calls an OpenAI-compatible vision endpoint (Pollinations by default). To use a vision model you typically need a token:
+A **single OpenAI-compatible LLM endpoint** powers every AI feature (image recognition, Ask the Professor, best counters and natural-language search). It defaults to [Pollinations](https://pollinations.ai/), which works **without a token** (with a stricter rate limit). To use another provider or lift the rate limit you typically need an API key, configurable two ways:
 
-1. Copy `src/environments/secrets.example.ts` to `src/environments/secrets.ts` (this file is git-ignored).
-2. Set your token:
+1. **Local file (default value):** copy `src/environments/secrets.example.ts` to `src/environments/secrets.ts` (git-ignored) and set your token:
 
    ```ts
    export const secrets = {
@@ -81,9 +88,15 @@ The scan feature calls an OpenAI-compatible vision endpoint (Pollinations by def
    };
    ```
 
-3. Alternatively, paste the key (and change the endpoint/model) from the **Settings → Recognition** page at runtime.
+2. **At runtime:** paste the key (and change the endpoint/model) from the **Settings → AI configuration** page. Runtime overrides take precedence over the local file.
 
-You can point the recognition endpoint to any OpenAI-compatible API (Pollinations, OpenAI, Groq, OpenRouter, …).
+You can point the endpoint to any OpenAI-compatible API (Pollinations, OpenAI, Groq, OpenRouter, …). The endpoint, model and key are shared by all AI features.
+
+> ⚠️ **Security note:** runtime overrides (including the API key) are stored **unencrypted in the browser's `localStorage`**. Use a scoped/disposable key on shared machines.
+
+#### Editing the prompts
+
+All the system prompts (recognition, Professor chat, counters analysis, natural-language search) live together in the `prompts` block of `src/environments/environment.ts`, so you can tweak them in one place. Dynamic parts are injected via placeholders (`{language}`, `{types}`, `{stats}`).
 
 ## Internationalization
 
@@ -96,7 +109,7 @@ PocketDex does **not** bundle game assets; it fetches them at runtime from publi
 - **[PokéAPI](https://pokeapi.co/)** — creature data (stats, types, abilities, moves, evolutions).
 - **[PokeAPI/sprites](https://github.com/PokeAPI/sprites)** — sprites and official artwork.
 - **[Pokemon-3D-api/assets](https://github.com/Pokemon-3D-api/assets)** — 3D `.glb` models.
-- **[Pollinations](https://pollinations.ai/)** — AI image recognition.
+- **[Pollinations](https://pollinations.ai/)** — default OpenAI-compatible LLM endpoint powering the AI features (recognition, Professor chat, counters analysis, natural-language search).
 
 All creature data, names, sprites and artwork are the intellectual property of their respective owners.
 
