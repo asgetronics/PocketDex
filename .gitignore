@@ -43,3 +43,6 @@ Thumbs.db
 
 # Local secrets (API keys, tokens). Use secrets.example.ts as template.
 /src/environments/secrets.ts
+
+# Claude Code local config
+/.claude
